@@ -3,7 +3,7 @@ import 'package:keystone_flutter/app/app.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockAuthRepository extends Mock implements AuthRepository {}
+class _MockAuthRepository extends Mock implements AuthRepository;
 
 void main() {
   testWidgets('shows unauthenticated when there is no session', (tester) async {
