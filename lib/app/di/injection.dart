@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -11,5 +12,7 @@ Future<void> configureDependencies() async {
     ..registerSingleton<SharedPreferences>(prefs)
     ..registerSingleton<SupabaseClient>(Supabase.instance.client);
 
-  // Feature registrations (AuthRepository, etc.) go here.
+  getIt.registerLazySingleton<AuthRepository>(
+    () => AuthRepository(client: getIt<SupabaseClient>()),
+  );
 }
