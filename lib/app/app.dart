@@ -10,16 +10,19 @@ class KeystoneApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) =>
-          AuthBloc(authRepository: authRepository)
-            ..add(const AuthSubscriptionRequested()),
-      child: MaterialApp(
-        title: 'Keystone',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
-        // Temporary: replaced by go_router in the next step.
-        home: const _AuthStatusPage(),
+    return RepositoryProvider.value(
+      value: authRepository,
+      child: BlocProvider(
+        create: (_) =>
+            AuthBloc(authRepository: authRepository)
+              ..add(const AuthSubscriptionRequested()),
+        child: MaterialApp(
+          title: 'Keystone',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+          // Temporary: replaced by go_router in the next step.
+          home: const _AuthStatusPage(),
+        ),
       ),
     );
   }
