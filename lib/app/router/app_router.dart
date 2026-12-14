@@ -1,0 +1,74 @@
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+import 'package:keystone_flutter/app/router/app_routes.dart';
+import 'package:keystone_flutter/app/router/stream_listenable.dart';
+import 'package:keystone_flutter/features/auth/auth_bloc/auth_bloc.dart';
+import 'package:keystone_flutter/features/auth/presentation/login_page.dart';
+import 'package:keystone_flutter/features/home/presentation/home_page.dart';
+import 'package:keystone_flutter/features/onboarding/cubit/onboarding_cubit.dart';
+import 'package:keystone_flutter/features/onboarding/presentation/onboarding_page.dart';
+import 'package:keystone_flutter/features/splash/presentation/splash_page.dart';
+
+class AppRouter {
+  new({required AuthBloc authBloc, required OnboardingCubit onboardingCubit})
+    : _authBloc = authBloc,
+      _onboardingCubit = onboardingCubit,
+      _refresh = StreamListenable([authBloc.stream, onboardingCubit.stream]);
+
+  final AuthBloc _authBloc;
+  final OnboardingCubit _onboardingCubit;
+  final StreamListenable _refresh;
+
+  late final GoRouter router = GoRouter(
+    initialLocation: AppRoutes.splash,
+    refreshListenable: _refresh,
+    redirect: _redirect,
+    routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (context, state) => const OnboardingPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const HomePage(),
+      ),
+    ],
+  );
+
+  String? _redirect(BuildContext context, GoRouterState state) {
+    final status = _authBloc.state.status;
+    final location = state.matchedLocation;
+
+    String? goTo(String route) => location == route ? null : route;
+
+    if (status == AuthStatus.unknown) return goTo(AppRoutes.splash);
+    if (!_onboardingCubit.state) return goTo(AppRoutes.onboarding);
+
+    final onAuthRoute = AppRoutes.authRoutes.contains(location);
+
+    if (status == AuthStatus.unauthenticated) {
+      return onAuthRoute ? null : AppRoutes.login;
+    }
+
+    // Authenticated: keep the user out of splash/onboarding/auth screens.
+    if (onAuthRoute ||
+        location == AppRoutes.splash ||
+        location == AppRoutes.onboarding) {
+      return AppRoutes.home;
+    }
+    return null;
+  }
+
+  void dispose() {
+    router.dispose();
+    _refresh.dispose();
+  }
+}

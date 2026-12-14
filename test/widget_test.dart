@@ -1,18 +1,41 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keystone_flutter/app/app.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
+import 'package:keystone_flutter/features/auth/presentation/login_page.dart';
+import 'package:keystone_flutter/features/onboarding/data/onboarding_repository.dart';
+import 'package:keystone_flutter/features/onboarding/presentation/onboarding_page.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository;
 
+class _MockOnboardingRepository extends Mock implements OnboardingRepository;
+
 void main() {
-  testWidgets('shows unauthenticated when there is no session', (tester) async {
-    final repo = _MockAuthRepository();
-    when(() => repo.user).thenAnswer((_) => Stream.value(null));
+  late AuthRepository auth;
+  late OnboardingRepository onboarding;
 
-    await tester.pumpWidget(KeystoneApp(authRepository: repo));
-    await tester.pump();
+  setUp(() {
+    auth = _MockAuthRepository();
+    onboarding = _MockOnboardingRepository();
+    when(() => auth.user).thenAnswer((_) => Stream.value(null));
+  });
 
-    expect(find.text('unauthenticated'), findsOneWidget);
+  Future<void> pumpApp(WidgetTester tester) async {
+    await tester.pumpWidget(
+      KeystoneApp(authRepository: auth, onboardingRepository: onboarding),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('first launch shows onboarding', (tester) async {
+    when(() => onboarding.isCompleted).thenReturn(false);
+    await pumpApp(tester);
+    expect(find.byType(OnboardingPage), findsOneWidget);
+  });
+
+  testWidgets('signed-out, onboarded user lands on login', (tester) async {
+    when(() => onboarding.isCompleted).thenReturn(true);
+    await pumpApp(tester);
+    expect(find.byType(LoginPage), findsOneWidget);
   });
 }
