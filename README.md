@@ -1,17 +1,250 @@
-# keystone_flutter
+# Keystone
 
-A new Flutter project.
+[![CI](https://github.com/iampranavk/keystone-flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/iampranavk/keystone-flutter/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Getting Started
+**A Flutter + Supabase starter with auth, sessions and routing done right.**
+Clone it, configure it, build your features.
 
-This project is a starting point for a Flutter application.
+Keystone is the part every app needs and nobody wants to rebuild: sign-up,
+login, session restore, auth-aware navigation and a clean, tested structure
+to grow from. It runs fully locally — no Supabase account needed to start.
 
-A few resources to get you started if this is your first Flutter project:
+---
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Features
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- **Email & password auth** — register, login, logout, with email-confirmation support
+- **Session management** — sessions persist and restore on app start
+- **Auth-aware routing** — splash → onboarding → login / home, driven by a single redirect
+- **Onboarding** — shown once on first launch
+- **Bloc architecture** — a global `AuthBloc` for the session, small cubits per form
+- **Safe networking** — every auth call is timed out and mapped to one `AuthFailure` type
+- **Light & dark themes** — one file to rebrand
+- **Tested** — bloc, cubit, repository and navigation tests
+- **Strict lints** — [very_good_analysis](https://pub.dev/packages/very_good_analysis), enforced in CI
+- **Local-first** — the whole backend runs on your machine with the Supabase CLI
+
+## Tech stack
+
+| Concern              | Package                                                                                        |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| Backend & auth       | [supabase_flutter](https://pub.dev/packages/supabase_flutter)                                  |
+| State management     | [flutter_bloc](https://pub.dev/packages/flutter_bloc)                                          |
+| Routing              | [go_router](https://pub.dev/packages/go_router)                                                |
+| Dependency injection | [get_it](https://pub.dev/packages/get_it) (swappable — see below)                              |
+| Local storage        | [shared_preferences](https://pub.dev/packages/shared_preferences)                              |
+| Testing              | [bloc_test](https://pub.dev/packages/bloc_test), [mocktail](https://pub.dev/packages/mocktail) |
+
+---
+
+## Quick start
+
+### Prerequisites
+
+- [Flutter](https://docs.flutter.dev/get-started/install) (stable) — `flutter doctor` should be clean
+- [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) or [OrbStack](https://orbstack.dev/), running
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/iampranavk/keystone-flutter.git
+cd keystone-flutter
+flutter pub get
+```
+
+### 2. Start Supabase locally
+
+Run this **from the project root** (the CLI uses the `supabase/` folder in the
+current directory):
+
+```bash
+supabase start
+```
+
+The first run pulls Docker images and takes a few minutes. When it finishes it
+prints your local **API URL** and **publishable key**.
+
+### 3. Configure the app
+
+```bash
+cp env.example.json env.json
+```
+
+Fill `env.json` with the values from `supabase start`:
+
+```json
+{
+  "SUPABASE_URL": "http://127.0.0.1:54321",
+  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_..."
+}
+```
+
+`env.json` is git-ignored. Only ever use the **publishable** key in the app —
+never the secret key.
+
+### 4. Run
+
+```bash
+flutter run --dart-define-from-file=env.json
+```
+
+In VS Code, just press **F5** — the included launch configuration passes the
+file for you.
+
+**Android emulator:** forward the Supabase port so `127.0.0.1` reaches your
+machine:
+
+```bash
+adb reverse tcp:54321 tcp:54321
+```
+
+### Useful local URLs
+
+| Service                  | URL                    |
+| ------------------------ | ---------------------- |
+| Supabase Studio          | http://127.0.0.1:54323 |
+| Test inbox (auth emails) | http://127.0.0.1:54324 |
+
+---
+
+## Project structure
+
+```
+lib/
+├── main.dart              # Bootstrap: env, Supabase, DI, runApp
+├── app/
+│   ├── app.dart           # Providers + MaterialApp.router
+│   ├── bloc_observer.dart # Logs bloc errors
+│   ├── di/                # Composition root (the only place get_it is used)
+│   └── router/            # Routes, redirects, not-found page
+├── core/                  # Shared, feature-agnostic code
+│   ├── config/            # Env (compile-time config)
+│   ├── extensions/
+│   ├── forms/             # FormStatus
+│   ├── theme/             # AppTheme (light/dark)
+│   ├── utils/             # Validators
+│   └── widgets/           # EmailField, PasswordField, LoadingButton
+└── features/
+    ├── auth/
+    │   ├── bloc/          # AuthBloc — global session state
+    │   ├── cubit/         # LoginCubit, RegisterCubit — one per form
+    │   ├── data/          # AuthRepository + models
+    │   └── presentation/  # Pages and auth-only widgets
+    ├── home/
+    ├── onboarding/
+    └── splash/
+```
+
+`test/` mirrors `lib/`.
+
+## How auth and routing work
+
+```
+Supabase onAuthStateChange
+        │
+        ▼
+AuthRepository.user  (Stream<AppUser?>)
+        │
+        ▼
+AuthBloc  →  unknown | authenticated | unauthenticated
+        │
+        ▼
+GoRouter redirect (re-runs on every AuthBloc / OnboardingCubit change)
+```
+
+| State                         | Destination               |
+| ----------------------------- | ------------------------- |
+| `unknown` (restoring session) | `/splash`                 |
+| Onboarding not completed      | `/onboarding`             |
+| `unauthenticated`             | `/login` (or `/register`) |
+| `authenticated`               | `/home`                   |
+
+Pages never navigate after a successful login or sign-up. They submit, Supabase
+emits a session, and the router moves the user. Navigation logic lives in one
+place: `AppRouter._redirect`.
+
+## Adding a feature
+
+1. Create `lib/features/<name>/` with `data/`, `cubit/` (or `bloc/`) and `presentation/`.
+2. Write a repository that wraps your data source and throws your own failure type.
+3. Register the repository in `lib/app/di/injection.dart` and provide it in
+   `app.dart` with `RepositoryProvider`.
+4. In pages, create cubits with `context.read<YourRepository>()`.
+5. Add a `GoRoute` in `app_router.dart`.
+6. Add tests under `test/features/<name>/`.
+
+## Swapping the DI package
+
+Keystone uses get_it, but nothing outside the composition root knows that:
+
+- **Constructor injection everywhere** — repositories, blocs and cubits never import get_it.
+- **One composition root** — only `lib/app/di/` and `lib/main.dart` use get_it.
+- **Widgets read from the tree** — pages use `context.read<T>()`, never `getIt<T>()`.
+
+To switch to injectable, riverpod or manual wiring, rewrite `injection.dart`
+and `main.dart`. Nothing else changes. CI enforces the rule with
+`tool/check_di_usage.sh`.
+
+---
+
+## Development
+
+```bash
+dart format .                   # format
+flutter analyze                 # lint
+bash tool/check_di_usage.sh     # DI boundary check
+flutter test                    # tests
+```
+
+CI runs all four on every push and pull request.
+
+## Troubleshooting
+
+**`supabase start` fails with a collation version mismatch.** A Docker image
+update changed the database's system library. Reset the local database (this
+deletes local data):
+
+```bash
+supabase stop --no-backup && supabase start
+```
+
+**Supabase containers have an unexpected name / wrong project starts.** You ran
+the CLI outside the project root. `cd` into `keystone-flutter` first.
+
+**Login or sign-up spins and then shows "Request timed out".** The app can't
+reach Supabase. Check that `supabase status` shows it running, that `env.json`
+uses `http://127.0.0.1:54321`, and on the Android emulator that you ran
+`adb reverse tcp:54321 tcp:54321`. On the iOS simulator, a VPN or proxy on your
+Mac can also block local requests.
+
+**App stops at launch with "Missing Supabase config".** You ran without
+`--dart-define-from-file=env.json`, or `env.json` is missing a key. Changes to
+`env.json` need a full restart, not a hot reload.
+
+**VS Code shows "Gradle: Build Error" / "SDK location not found".** Set
+`ANDROID_HOME` (usually `$HOME/Library/Android/sdk` on macOS) in your shell
+profile and fully restart VS Code.
+
+## Roadmap
+
+- [x] Email & password auth with session restore
+- [x] Auth-aware routing, onboarding, splash
+- [ ] Forgot / reset password
+- [ ] Deep links (reset, magic link, OAuth callbacks)
+- [ ] Magic link sign-in
+- [ ] Google & Apple sign-in
+- [ ] User profiles table with RLS
+- [ ] Localization
+
+## Contributing
+
+Issues and pull requests are welcome. Before opening a PR, make sure
+`dart format`, `flutter analyze`, the DI check and `flutter test` all pass.
+Use [Conventional Commits](https://www.conventionalcommits.org/) for commit
+messages (`feat:`, `fix:`, `refactor:`, ...).
+
+## License
+
+[MIT](LICENSE) © Pranav K
