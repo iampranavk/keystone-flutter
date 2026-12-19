@@ -3,7 +3,7 @@
 abstract final class Env {
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabasePublishableKey = String.fromEnvironment(
-    'SUPABASE_ANON_KEY',
+    'SUPABASE_PUBLISHABLE_KEY',
   );
 
   /// Fails fast with a clear message instead of a cryptic Supabase error.

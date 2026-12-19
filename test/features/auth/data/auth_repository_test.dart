@@ -1,0 +1,61 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
+import 'package:keystone_flutter/features/auth/data/models/auth_failure.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class _MockSupabaseClient extends Mock implements SupabaseClient;
+
+class _MockGoTrueClient extends Mock implements GoTrueClient;
+
+void main() {
+  late GoTrueClient auth;
+  late AuthRepository repo;
+
+  setUp(() {
+    auth = _MockGoTrueClient();
+    final client = _MockSupabaseClient();
+    when(() => client.auth).thenReturn(auth);
+    repo = AuthRepository(
+      client: client,
+      timeout: const Duration(milliseconds: 50),
+    );
+  });
+
+  void stubSignIn(Future<AuthResponse> Function() answer) {
+    when(
+      () => auth.signInWithPassword(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    ).thenAnswer((_) => answer());
+  }
+
+  Matcher failureWith(Object message) =>
+      throwsA(isA<AuthFailure>().having((f) => f.message, 'message', message));
+
+  Future<void> signIn() =>
+      repo.signInWithEmail(email: 'a@b.co', password: 'secret');
+
+  group('AuthRepository', () {
+    test('maps AuthException to AuthFailure with its message', () async {
+      stubSignIn(() => throw const AuthException('Invalid login credentials'));
+      await expectLater(signIn(), failureWith('Invalid login credentials'));
+    });
+
+    test('fails with a timeout message instead of hanging', () async {
+      stubSignIn(() => Completer<AuthResponse>().future);
+      await expectLater(signIn(), failureWith(contains('timed out')));
+    });
+
+    test('maps unexpected errors to a generic failure', () async {
+      stubSignIn(() => throw StateError('boom'));
+      await expectLater(
+        signIn(),
+        failureWith('Something went wrong. Please try again.'),
+      );
+    });
+  });
+}
