@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keystone_flutter/app/router/app_routes.dart';
+import 'package:keystone_flutter/app/router/not_found_page.dart';
 import 'package:keystone_flutter/app/router/stream_listenable.dart';
 import 'package:keystone_flutter/features/auth/bloc/auth_bloc.dart';
 import 'package:keystone_flutter/features/auth/presentation/login_page.dart';
@@ -24,6 +26,8 @@ class AppRouter {
     initialLocation: AppRoutes.splash,
     refreshListenable: _refresh,
     redirect: _redirect,
+    debugLogDiagnostics: kDebugMode,
+    errorBuilder: (context, state) => const NotFoundPage(),
     routes: [
       GoRoute(
         path: AppRoutes.splash,
