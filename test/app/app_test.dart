@@ -4,6 +4,7 @@ import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/auth/data/models/app_user.dart';
 import 'package:keystone_flutter/features/auth/presentation/login_page.dart';
 import 'package:keystone_flutter/features/auth/presentation/register_page.dart';
+import 'package:keystone_flutter/features/auth/presentation/reset_password_page.dart';
 import 'package:keystone_flutter/features/home/presentation/home_page.dart';
 import 'package:keystone_flutter/features/onboarding/data/onboarding_repository.dart';
 import 'package:keystone_flutter/features/onboarding/presentation/onboarding_page.dart';
@@ -21,6 +22,7 @@ void main() {
     auth = _MockAuthRepository();
     onboarding = _MockOnboardingRepository();
     when(() => auth.user).thenAnswer((_) => Stream.value(null));
+    when(() => auth.passwordRecovery).thenAnswer((_) => const Stream.empty());
   });
 
   Future<void> pumpApp(WidgetTester tester) async {
@@ -59,5 +61,14 @@ void main() {
     ).thenAnswer((_) => Stream.value(const AppUser(id: '1', email: 'a@b.co')));
     await pumpApp(tester);
     expect(find.byType(HomePage), findsOneWidget);
+  });
+
+  testWidgets('opening a reset link lands on reset password', (tester) async {
+    const user = AppUser(id: '1', email: 'a@b.co');
+    when(() => onboarding.isCompleted).thenReturn(true);
+    when(() => auth.user).thenAnswer((_) => Stream.value(user));
+    when(() => auth.passwordRecovery).thenAnswer((_) => Stream.value(user));
+    await pumpApp(tester);
+    expect(find.byType(ResetPasswordPage), findsOneWidget);
   });
 }

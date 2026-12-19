@@ -75,7 +75,14 @@ class _LoginViewState extends State<_LoginView> {
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _submit(),
           ),
-          const SizedBox(height: 24),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => context.go(AppRoutes.forgotPassword),
+              child: const Text('Forgot password?'),
+            ),
+          ),
+          const SizedBox(height: 16),
           LoadingButton(
             label: 'Log in',
             isLoading: isSubmitting,

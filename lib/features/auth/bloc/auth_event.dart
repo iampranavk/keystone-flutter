@@ -11,3 +11,8 @@ final class AuthSubscriptionRequested extends AuthEvent {
 final class AuthSignOutRequested extends AuthEvent {
   const new();
 }
+
+/// Added once the user has set a new password after a reset link.
+final class AuthPasswordRecoveryCompleted extends AuthEvent {
+  const new();
+}

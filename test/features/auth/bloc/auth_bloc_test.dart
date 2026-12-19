@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keystone_flutter/features/auth/bloc/auth_bloc.dart';
@@ -12,7 +14,10 @@ void main() {
   late AuthRepository repo;
   const user = AppUser(id: '123', email: 'test@keystone.dev');
 
-  setUp(() => repo = _MockAuthRepository());
+  setUp(() {
+    repo = _MockAuthRepository();
+    when(() => repo.passwordRecovery).thenAnswer((_) => const Stream.empty());
+  });
 
   group('AuthBloc', () {
     test('initial state is unknown', () {
@@ -49,5 +54,67 @@ void main() {
       act: (bloc) => bloc.add(const AuthSignOutRequested()),
       errors: () => [isA<AuthFailure>()],
     );
+
+    group('password recovery', () {
+      late StreamController<AppUser?> users;
+      late StreamController<AppUser> recoveries;
+
+      setUp(() {
+        users = StreamController<AppUser?>();
+        recoveries = StreamController<AppUser>();
+        when(() => repo.user).thenAnswer((_) => users.stream);
+        when(() => repo.passwordRecovery).thenAnswer((_) => recoveries.stream);
+      });
+
+      tearDown(() {
+        // close() on a never-listened controller never completes,
+        // so don't await it.
+        unawaited(users.close());
+        unawaited(recoveries.close());
+      });
+
+      blocTest<AuthBloc, AuthState>(
+        'enters recovery, stays there on session updates, '
+        'and leaves once completed',
+        build: () => AuthBloc(authRepository: repo),
+        act: (bloc) async {
+          bloc.add(const AuthSubscriptionRequested());
+          await Future<void>.delayed(Duration.zero);
+          recoveries.add(user);
+          await Future<void>.delayed(Duration.zero);
+          users.add(user); // e.g. a token refresh while on the reset screen
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(const AuthPasswordRecoveryCompleted());
+        },
+        expect: () => const [
+          AuthState.passwordRecovery(user),
+          AuthState.authenticated(user),
+        ],
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'cancelling recovery (sign out) leads to unauthenticated',
+        build: () => AuthBloc(authRepository: repo),
+        act: (bloc) async {
+          bloc.add(const AuthSubscriptionRequested());
+          await Future<void>.delayed(Duration.zero);
+          recoveries.add(user);
+          await Future<void>.delayed(Duration.zero);
+          users.add(null);
+        },
+        expect: () => const [
+          AuthState.passwordRecovery(user),
+          AuthState.unauthenticated(),
+        ],
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'ignores AuthPasswordRecoveryCompleted outside recovery',
+        build: () => AuthBloc(authRepository: repo),
+        seed: () => const AuthState.authenticated(user),
+        act: (bloc) => bloc.add(const AuthPasswordRecoveryCompleted()),
+        expect: () => const <AuthState>[],
+      );
+    });
   });
 }

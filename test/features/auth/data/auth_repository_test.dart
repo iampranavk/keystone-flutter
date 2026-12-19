@@ -20,6 +20,7 @@ void main() {
     when(() => client.auth).thenReturn(auth);
     repo = AuthRepository(
       client: client,
+      authRedirectUrl: 'keystone-test://login-callback',
       timeout: const Duration(milliseconds: 50),
     );
   });
@@ -56,6 +57,24 @@ void main() {
         signIn(),
         failureWith('Something went wrong. Please try again.'),
       );
+    });
+
+    test('sends the reset email with the app deep link', () async {
+      when(
+        () => auth.resetPasswordForEmail(
+          any(),
+          redirectTo: any(named: 'redirectTo'),
+        ),
+      ).thenAnswer((_) async {});
+
+      await repo.sendPasswordResetEmail('a@b.co');
+
+      verify(
+        () => auth.resetPasswordForEmail(
+          'a@b.co',
+          redirectTo: 'keystone-test://login-callback',
+        ),
+      ).called(1);
     });
   });
 }

@@ -15,6 +15,7 @@ to grow from. It runs fully locally — no Supabase account needed to start.
 ## Features
 
 - **Email & password auth** — register, login, logout, with email-confirmation support
+- **Forgot / reset password** — reset email that deep-links back into the app
 - **Session management** — sessions persist and restore on app start
 - **Auth-aware routing** — splash → onboarding → login / home, driven by a single redirect
 - **Onboarding** — shown once on first launch
@@ -165,6 +166,48 @@ Pages never navigate after a successful login or sign-up. They submit, Supabase
 emits a session, and the router moves the user. Navigation logic lives in one
 place: `AppRouter._redirect`.
 
+## Deep links
+
+Auth emails (password reset now; magic links and OAuth later) send users back
+to the app through a custom URL scheme:
+
+```
+com.pranavk.keystone://login-callback
+```
+
+`supabase_flutter` receives the link, exchanges it for a session and emits the
+matching auth event. Flutter's own deep linking is turned off so these links
+aren't also pushed into go_router as routes.
+
+**Use your own scheme.** Change it in all four places:
+
+| File | Setting |
+| --- | --- |
+| `lib/core/config/app_config.dart` | `deepLinkScheme` |
+| `ios/Runner/Info.plist` | `CFBundleURLSchemes` |
+| `android/app/src/main/AndroidManifest.xml` | `<data android:scheme=...>` |
+| `supabase/config.jsonc` | `auth.additional_redirect_urls` |
+
+For a hosted Supabase project, also add the URL under **Authentication → URL
+Configuration → Redirect URLs** in the dashboard.
+
+### Testing a reset link locally
+
+1. In the app, tap **Forgot password?** and submit your email.
+2. Open the test inbox at http://127.0.0.1:54324 and copy the link from the email.
+3. Open it **inside the simulator**, so the link reaches the app that requested it:
+
+```bash
+# iOS simulator
+xcrun simctl openurl booted "<link from the email>"
+
+# Android emulator (after adb reverse tcp:54321 tcp:54321)
+adb shell am start -a android.intent.action.VIEW -d "<link from the email>"
+```
+
+The app should open on **Set a new password**. Reset links use PKCE, so they
+only work on the device that asked for them.
+
 ## Adding a feature
 
 1. Create `lib/features/<name>/` with `data/`, `cubit/` (or `bloc/`) and `presentation/`.
@@ -223,6 +266,11 @@ Mac can also block local requests.
 `--dart-define-from-file=env.json`, or `env.json` is missing a key. Changes to
 `env.json` need a full restart, not a hot reload.
 
+**A reset link opens Safari / the browser instead of the app.** The deep link
+scheme isn't registered or doesn't match. Check the four places listed under
+[Deep links](#deep-links), restart Supabase after editing `config.jsonc`
+(`supabase stop && supabase start`), and do a full rebuild of the app.
+
 **VS Code shows "Gradle: Build Error" / "SDK location not found".** Set
 `ANDROID_HOME` (usually `$HOME/Library/Android/sdk` on macOS) in your shell
 profile and fully restart VS Code.
@@ -231,8 +279,8 @@ profile and fully restart VS Code.
 
 - [x] Email & password auth with session restore
 - [x] Auth-aware routing, onboarding, splash
-- [ ] Forgot / reset password
-- [ ] Deep links (reset, magic link, OAuth callbacks)
+- [x] Forgot / reset password
+- [x] Auth deep links
 - [ ] Magic link sign-in
 - [ ] Google & Apple sign-in
 - [ ] User profiles table with RLS

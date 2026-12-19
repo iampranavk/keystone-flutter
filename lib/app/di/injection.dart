@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:keystone_flutter/core/config/app_config.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/onboarding/data/onboarding_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,7 +15,10 @@ Future<void> configureDependencies() async {
     ..registerSingleton<SupabaseClient>(Supabase.instance.client);
 
   getIt.registerLazySingleton<AuthRepository>(
-    () => AuthRepository(client: getIt<SupabaseClient>()),
+    () => AuthRepository(
+      client: getIt<SupabaseClient>(),
+      authRedirectUrl: AppConfig.authRedirectUrl,
+    ),
   );
 
   getIt.registerLazySingleton<OnboardingRepository>(

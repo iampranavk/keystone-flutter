@@ -11,6 +11,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   new({required this._authRepository}) : super(const AuthState.unknown()) {
     on<AuthSubscriptionRequested>(_onSubscriptionRequested);
     on<AuthSignOutRequested>(_onSignOutRequested);
+    on<AuthPasswordRecoveryCompleted>(_onPasswordRecoveryCompleted);
   }
 
   final AuthRepository _authRepository;
@@ -19,15 +20,28 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthSubscriptionRequested event,
     Emitter<AuthState> emit,
   ) {
-    return emit.onEach(
-      _authRepository.user,
-      onData: (user) => emit(
-        user == null
-            ? const AuthState.unauthenticated()
-            : AuthState.authenticated(user),
+    return Future.wait([
+      emit.onEach(
+        _authRepository.user,
+        onData: (user) {
+          if (user == null) {
+            emit(const AuthState.unauthenticated());
+          } else if (state.status == AuthStatus.passwordRecovery) {
+            // Stay in recovery (e.g. through token refreshes) until the
+            // new password is set.
+            emit(AuthState.passwordRecovery(user));
+          } else {
+            emit(AuthState.authenticated(user));
+          }
+        },
+        onError: addError,
       ),
-      onError: addError,
-    );
+      emit.onEach(
+        _authRepository.passwordRecovery,
+        onData: (user) => emit(AuthState.passwordRecovery(user)),
+        onError: addError,
+      ),
+    ]);
   }
 
   Future<void> _onSignOutRequested(
@@ -39,6 +53,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await _authRepository.signOut();
     } on AuthFailure catch (e, s) {
       addError(e, s);
+    }
+  }
+
+  void _onPasswordRecoveryCompleted(
+    AuthPasswordRecoveryCompleted event,
+    Emitter<AuthState> emit,
+  ) {
+    final user = state.user;
+    if (state.status == AuthStatus.passwordRecovery && user != null) {
+      emit(AuthState.authenticated(user));
     }
   }
 }

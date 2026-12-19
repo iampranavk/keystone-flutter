@@ -5,8 +5,10 @@ import 'package:keystone_flutter/app/router/app_routes.dart';
 import 'package:keystone_flutter/app/router/not_found_page.dart';
 import 'package:keystone_flutter/app/router/stream_listenable.dart';
 import 'package:keystone_flutter/features/auth/bloc/auth_bloc.dart';
+import 'package:keystone_flutter/features/auth/presentation/forgot_password_page.dart';
 import 'package:keystone_flutter/features/auth/presentation/login_page.dart';
 import 'package:keystone_flutter/features/auth/presentation/register_page.dart';
+import 'package:keystone_flutter/features/auth/presentation/reset_password_page.dart';
 import 'package:keystone_flutter/features/home/presentation/home_page.dart';
 import 'package:keystone_flutter/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:keystone_flutter/features/onboarding/presentation/onboarding_page.dart';
@@ -49,6 +51,14 @@ class AppRouter {
         path: AppRoutes.register,
         builder: (context, state) => const RegisterPage(),
       ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        builder: (context, state) => const ResetPasswordPage(),
+      ),
     ],
   );
 
@@ -59,6 +69,11 @@ class AppRouter {
     String? goTo(String route) => location == route ? null : route;
 
     if (status == AuthStatus.unknown) return goTo(AppRoutes.splash);
+    // Opened a reset link: nothing else is reachable until the new
+    // password is set (or the user cancels and is signed out).
+    if (status == AuthStatus.passwordRecovery) {
+      return goTo(AppRoutes.resetPassword);
+    }
     if (!_onboardingCubit.state) return goTo(AppRoutes.onboarding);
 
     final onAuthRoute = AppRoutes.authRoutes.contains(location);
@@ -67,10 +82,8 @@ class AppRouter {
       return onAuthRoute ? null : AppRoutes.login;
     }
 
-    // Authenticated: keep the user out of splash/onboarding/auth screens.
-    if (onAuthRoute ||
-        location == AppRoutes.splash ||
-        location == AppRoutes.onboarding) {
+    // Authenticated: keep the user out of auth and entry screens.
+    if (onAuthRoute || AppRoutes.entryRoutes.contains(location)) {
       return AppRoutes.home;
     }
     return null;

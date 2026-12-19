@@ -15,6 +15,14 @@ abstract final class Validators {
     return null;
   }
 
+  /// Validates that a field equals another, e.g. "confirm password".
+  /// [other] is read at validation time, so pass a getter.
+  static String? Function(String?) matches(
+    String Function() other, {
+    String message = 'Passwords do not match',
+  }) =>
+      (value) => value == other() ? null : message;
+
   static String? notEmpty(String? value) =>
       (value == null || value.isEmpty) ? 'This field is required' : null;
 }

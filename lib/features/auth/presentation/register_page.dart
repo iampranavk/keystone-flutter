@@ -91,9 +91,7 @@ class _RegisterViewState extends State<_RegisterView> {
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.newPassword],
             onFieldSubmitted: (_) => _submit(),
-            validator: (value) => value == _passwordController.text
-                ? null
-                : 'Passwords do not match',
+            validator: Validators.matches(() => _passwordController.text),
           ),
           const SizedBox(height: 24),
           LoadingButton(
