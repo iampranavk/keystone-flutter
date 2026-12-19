@@ -64,6 +64,18 @@ current directory):
 supabase start
 ```
 
+### 1b. Make it yours
+
+Rename the project to your app in one step: Dart package, Android app ID,
+iOS bundle ID, display name, deep link scheme and Supabase project ID.
+
+```bash
+dart run tool/rename.dart --name my_app --org com.acme --display "My App"
+```
+
+Add `--dry-run` to preview the changes first. Run it on a clean git tree so
+the rename is easy to review.
+
 The first run pulls Docker images and takes a few minutes. When it finishes it
 prints your local **API URL** and **publishable key**.
 
@@ -179,7 +191,8 @@ com.pranavk.keystone://login-callback
 matching auth event. Flutter's own deep linking is turned off so these links
 aren't also pushed into go_router as routes.
 
-**Use your own scheme.** Change it in all four places:
+**Use your own scheme.** `tool/rename.dart` sets it for you. To change it by
+hand, update all four places:
 
 | File                                       | Setting                         |
 | ------------------------------------------ | ------------------------------- |
