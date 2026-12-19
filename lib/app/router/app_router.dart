@@ -4,6 +4,7 @@ import 'package:keystone_flutter/app/router/app_routes.dart';
 import 'package:keystone_flutter/app/router/stream_listenable.dart';
 import 'package:keystone_flutter/features/auth/auth_bloc/auth_bloc.dart';
 import 'package:keystone_flutter/features/auth/presentation/login_page.dart';
+import 'package:keystone_flutter/features/auth/presentation/register_page.dart';
 import 'package:keystone_flutter/features/home/presentation/home_page.dart';
 import 'package:keystone_flutter/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:keystone_flutter/features/onboarding/presentation/onboarding_page.dart';
@@ -39,6 +40,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) => const HomePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => const RegisterPage(),
       ),
     ],
   );

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keystone_flutter/app/app.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/auth/presentation/login_page.dart';
+import 'package:keystone_flutter/features/auth/presentation/register_page.dart';
 import 'package:keystone_flutter/features/onboarding/data/onboarding_repository.dart';
 import 'package:keystone_flutter/features/onboarding/presentation/onboarding_page.dart';
 import 'package:mocktail/mocktail.dart';
@@ -37,5 +38,15 @@ void main() {
     when(() => onboarding.isCompleted).thenReturn(true);
     await pumpApp(tester);
     expect(find.byType(LoginPage), findsOneWidget);
+  });
+
+  testWidgets('login → register navigation works', (tester) async {
+    when(() => onboarding.isCompleted).thenReturn(true);
+    await pumpApp(tester);
+
+    await tester.tap(find.text("Don't have an account? Sign up"));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RegisterPage), findsOneWidget);
   });
 }

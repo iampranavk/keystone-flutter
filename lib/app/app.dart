@@ -18,21 +18,30 @@ class KeystoneApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiRepositoryProvider(
-      providers: [
-        RepositoryProvider.value(value: authRepository),
-        RepositoryProvider.value(value: onboardingRepository),
-      ],
-      child: MultiBlocProvider(
+    return GestureDetector(
+      onTap: () {
+        final currentFocus = FocusScope.of(context);
+        if (!currentFocus.hasPrimaryFocus &&
+            currentFocus.focusedChild != null) {
+          FocusManager.instance.primaryFocus?.unfocus();
+        }
+      },
+      child: MultiRepositoryProvider(
         providers: [
-          BlocProvider(
-            create: (_) =>
-                AuthBloc(authRepository: authRepository)
-                  ..add(const AuthSubscriptionRequested()),
-          ),
-          BlocProvider(create: (_) => OnboardingCubit(onboardingRepository)),
+          RepositoryProvider.value(value: authRepository),
+          RepositoryProvider.value(value: onboardingRepository),
         ],
-        child: const _AppView(),
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) =>
+                  AuthBloc(authRepository: authRepository)
+                    ..add(const AuthSubscriptionRequested()),
+            ),
+            BlocProvider(create: (_) => OnboardingCubit(onboardingRepository)),
+          ],
+          child: const _AppView(),
+        ),
       ),
     );
   }
