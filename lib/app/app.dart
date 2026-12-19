@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keystone_flutter/app/router/app_router.dart';
-import 'package:keystone_flutter/features/auth/auth_bloc/auth_bloc.dart';
+import 'package:keystone_flutter/core/theme/app_theme.dart';
+import 'package:keystone_flutter/features/auth/bloc/auth_bloc.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:keystone_flutter/features/onboarding/data/onboarding_repository.dart';
@@ -19,13 +20,7 @@ class KeystoneApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        final currentFocus = FocusScope.of(context);
-        if (!currentFocus.hasPrimaryFocus &&
-            currentFocus.focusedChild != null) {
-          FocusManager.instance.primaryFocus?.unfocus();
-        }
-      },
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: MultiRepositoryProvider(
         providers: [
           RepositoryProvider.value(value: authRepository),
@@ -77,7 +72,8 @@ class _AppViewState extends State<_AppView> {
     return MaterialApp.router(
       title: 'Keystone',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       routerConfig: _appRouter.router,
     );
   }

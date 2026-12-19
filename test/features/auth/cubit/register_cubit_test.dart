@@ -1,9 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keystone_flutter/core/forms/form_status.dart';
+import 'package:keystone_flutter/features/auth/cubit/register_cubit.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/auth/data/models/auth_failure.dart';
-import 'package:keystone_flutter/features/auth/register_cubit/register_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository;

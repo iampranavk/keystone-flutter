@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:keystone_flutter/features/auth/auth_bloc/auth_bloc.dart';
+import 'package:keystone_flutter/features/auth/bloc/auth_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomePage extends StatelessWidget {

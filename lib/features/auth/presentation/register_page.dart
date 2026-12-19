@@ -2,11 +2,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keystone_flutter/app/router/app_routes.dart';
 import 'package:keystone_flutter/core/forms/form_status.dart';
+import 'package:keystone_flutter/core/utils/validators.dart';
+import 'package:keystone_flutter/core/widgets/loading_button.dart';
+import 'package:keystone_flutter/core/widgets/password_field.dart';
+import 'package:keystone_flutter/features/auth/cubit/register_cubit.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
-import 'package:keystone_flutter/features/auth/register_cubit/register_cubit.dart';
-import 'package:keystone_flutter/utils/validators.dart';
-import 'package:keystone_flutter/widgets/loading_button.dart';
-import 'package:keystone_flutter/widgets/password_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RegisterPage extends StatelessWidget {

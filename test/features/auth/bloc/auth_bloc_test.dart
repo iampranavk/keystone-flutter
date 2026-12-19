@@ -1,6 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keystone_flutter/features/auth/auth_bloc/auth_bloc.dart';
+import 'package:keystone_flutter/features/auth/bloc/auth_bloc.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/auth/data/models/app_user.dart';
 import 'package:keystone_flutter/features/auth/data/models/auth_failure.dart';
