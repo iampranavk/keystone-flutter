@@ -16,6 +16,7 @@ Future<void> main() async {
   await Supabase.initialize(
     url: Env.supabaseUrl,
     publishableKey: Env.supabasePublishableKey,
+    debug: true,
   );
   await configureDependencies();
 

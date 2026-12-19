@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keystone_flutter/app/app.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/auth/data/models/app_user.dart';
+import 'package:keystone_flutter/features/auth/data/models/auth_failure.dart';
 import 'package:keystone_flutter/features/auth/presentation/login_page.dart';
 import 'package:keystone_flutter/features/auth/presentation/register_page.dart';
 import 'package:keystone_flutter/features/auth/presentation/reset_password_page.dart';
@@ -23,6 +24,7 @@ void main() {
     onboarding = _MockOnboardingRepository();
     when(() => auth.user).thenAnswer((_) => Stream.value(null));
     when(() => auth.passwordRecovery).thenAnswer((_) => const Stream.empty());
+    when(() => auth.linkErrors).thenAnswer((_) => const Stream.empty());
   });
 
   Future<void> pumpApp(WidgetTester tester) async {
@@ -70,5 +72,40 @@ void main() {
     when(() => auth.passwordRecovery).thenAnswer((_) => Stream.value(user));
     await pumpApp(tester);
     expect(find.byType(ResetPasswordPage), findsOneWidget);
+  });
+
+  testWidgets('tells the user when an auth link is invalid', (tester) async {
+    when(() => onboarding.isCompleted).thenReturn(true);
+    when(() => auth.linkErrors).thenAnswer(
+      (_) => Stream.value(const AuthFailure(AuthRepository.invalidLinkMessage)),
+    );
+    await pumpApp(tester);
+
+    expect(find.text(AuthRepository.invalidLinkMessage), findsOneWidget);
+    expect(find.text('Request new link'), findsOneWidget);
+
+    // Let the snackbar time out so no timers are left pending.
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('signed-in user sees the link error without the action', (
+    tester,
+  ) async {
+    when(() => onboarding.isCompleted).thenReturn(true);
+    when(
+      () => auth.user,
+    ).thenAnswer((_) => Stream.value(const AppUser(id: '1', email: 'a@b.co')));
+    when(() => auth.linkErrors).thenAnswer(
+      (_) => Stream.value(const AuthFailure(AuthRepository.invalidLinkMessage)),
+    );
+    await pumpApp(tester);
+
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.text(AuthRepository.invalidLinkMessage), findsOneWidget);
+    expect(find.text('Request new link'), findsNothing);
+
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
   });
 }

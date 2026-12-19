@@ -41,6 +41,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         onData: (user) => emit(AuthState.passwordRecovery(user)),
         onError: addError,
       ),
+      emit.onEach(
+        _authRepository.linkErrors,
+        onData: (failure) {
+          // One-shot: surface it, then clear so a repeat error shows again.
+          emit(state.withLinkError(failure));
+          emit(state.withLinkError(null));
+        },
+        onError: addError,
+      ),
     ]);
   }
 

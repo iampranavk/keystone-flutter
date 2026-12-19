@@ -12,10 +12,13 @@ class _MockGoTrueClient extends Mock implements GoTrueClient;
 
 void main() {
   late GoTrueClient auth;
+  late StreamController<AuthState> authEvents;
   late AuthRepository repo;
 
   setUp(() {
     auth = _MockGoTrueClient();
+    authEvents = StreamController<AuthState>.broadcast();
+    when(() => auth.onAuthStateChange).thenAnswer((_) => authEvents.stream);
     final client = _MockSupabaseClient();
     when(() => client.auth).thenReturn(auth);
     repo = AuthRepository(
@@ -23,6 +26,11 @@ void main() {
       authRedirectUrl: 'keystone-test://login-callback',
       timeout: const Duration(milliseconds: 50),
     );
+  });
+
+  tearDown(() async {
+    await repo.dispose();
+    await authEvents.close();
   });
 
   void stubSignIn(Future<AuthResponse> Function() answer) {
@@ -75,6 +83,33 @@ void main() {
           redirectTo: 'keystone-test://login-callback',
         ),
       ).called(1);
+    });
+
+    group('linkErrors', () {
+      test('reports an invalid or expired link, even before anyone '
+          'listens', () async {
+        // Arrives before linkErrors is listened to, like a cold start.
+        authEvents.addError(
+          const AuthException('Email link is invalid or has expired'),
+        );
+        await expectLater(
+          repo.linkErrors,
+          emits(
+            isA<AuthFailure>().having(
+              (f) => f.message,
+              'message',
+              AuthRepository.invalidLinkMessage,
+            ),
+          ),
+        );
+      });
+
+      test('ignores API and network errors on the auth stream', () async {
+        authEvents.addError(const AuthApiException('Invalid Refresh Token'));
+        await Future<void>.delayed(Duration.zero);
+        await repo.dispose();
+        await expectLater(repo.linkErrors, emitsDone);
+      });
     });
   });
 }

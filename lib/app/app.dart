@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keystone_flutter/app/router/app_router.dart';
+import 'package:keystone_flutter/app/router/app_routes.dart';
+import 'package:keystone_flutter/core/extensions/build_context_x.dart';
 import 'package:keystone_flutter/core/theme/app_theme.dart';
 import 'package:keystone_flutter/features/auth/bloc/auth_bloc.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
@@ -75,6 +77,27 @@ class _AppViewState extends State<_AppView> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       routerConfig: _appRouter.router,
+      // Sits above every route, so link errors show whichever page is open.
+      builder: (context, child) => BlocListener<AuthBloc, AuthState>(
+        listenWhen: (previous, current) => current.linkError != null,
+        listener: (context, state) {
+          final error = state.linkError;
+          if (error == null) return;
+          // Signed-in users can't request a reset link; just inform them.
+          final signedIn = state.status == AuthStatus.authenticated;
+          context.showSnackBar(
+            error.message,
+            action: signedIn
+                ? null
+                : SnackBarAction(
+                    label: 'Request new link',
+                    onPressed: () =>
+                        _appRouter.router.go(AppRoutes.forgotPassword),
+                  ),
+          );
+        },
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

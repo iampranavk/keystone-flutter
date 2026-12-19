@@ -181,12 +181,12 @@ aren't also pushed into go_router as routes.
 
 **Use your own scheme.** Change it in all four places:
 
-| File | Setting |
-| --- | --- |
-| `lib/core/config/app_config.dart` | `deepLinkScheme` |
-| `ios/Runner/Info.plist` | `CFBundleURLSchemes` |
-| `android/app/src/main/AndroidManifest.xml` | `<data android:scheme=...>` |
-| `supabase/config.jsonc` | `auth.additional_redirect_urls` |
+| File                                       | Setting                         |
+| ------------------------------------------ | ------------------------------- |
+| `lib/core/config/app_config.dart`          | `deepLinkScheme`                |
+| `ios/Runner/Info.plist`                    | `CFBundleURLSchemes`            |
+| `android/app/src/main/AndroidManifest.xml` | `<data android:scheme=...>`     |
+| `supabase/config.jsonc`                    | `auth.additional_redirect_urls` |
 
 For a hosted Supabase project, also add the URL under **Authentication → URL
 Configuration → Redirect URLs** in the dashboard.
@@ -207,6 +207,10 @@ adb shell am start -a android.intent.action.VIEW -d "<link from the email>"
 
 The app should open on **Set a new password**. Reset links use PKCE, so they
 only work on the device that asked for them.
+
+If a link has expired or was already used, the app opens and shows _"This link
+is invalid or has expired"_ with a **Request new link** action — including when
+the link is what launched the app.
 
 ## Adding a feature
 

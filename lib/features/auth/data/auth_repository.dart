@@ -12,11 +12,22 @@ class AuthRepository {
     required SupabaseClient client,
     required this._authRedirectUrl,
     this._timeout = const Duration(seconds: 15),
-  }) : _auth = client.auth;
+  }) : _auth = client.auth {
+    // Listen from construction, so an invalid link that cold-started the
+    // app is kept until the UI subscribes to [linkErrors].
+    _authEventsSubscription = _auth.onAuthStateChange.listen(
+      (_) {},
+      onError: _onAuthEventError,
+    );
+  }
+
+  static const invalidLinkMessage = 'This link is invalid or has expired.';
 
   final GoTrueClient _auth;
   final String _authRedirectUrl;
   final Duration _timeout;
+  final _linkErrors = StreamController<AuthFailure>();
+  late final StreamSubscription<AuthState> _authEventsSubscription;
 
   /// Emits the restored session first, then every auth change.
   Stream<AppUser?> get user => _auth.onAuthStateChange.map((state) {
@@ -33,6 +44,11 @@ class AuthRepository {
             state.session != null,
       )
       .map((state) => _toAppUser(state.session!.user));
+
+  /// Emits when an auth link (password reset now; magic link and OAuth
+  /// later) can't be used, usually because it expired or was already used.
+  /// Single-subscription: errors are buffered until the first listener.
+  Stream<AuthFailure> get linkErrors => _linkErrors.stream;
 
   Future<void> signInWithEmail({
     required String email,
@@ -75,6 +91,21 @@ class AuthRepository {
     } on Object catch (e, s) {
       log('AuthRepository', error: e, stackTrace: s);
       throw const AuthFailure('Something went wrong. Please try again.');
+    }
+  }
+
+  Future<void> dispose() async {
+    await _authEventsSubscription.cancel();
+    // close() only completes once the stream has been listened to.
+    unawaited(_linkErrors.close());
+  }
+
+  void _onAuthEventError(Object error, StackTrace stackTrace) {
+    // Errors parsed from a link's URL (e.g. error_code=otp_expired) are
+    // thrown as a plain AuthException. API and network failures use
+    // subclasses, so they are not reported as link errors.
+    if (error.runtimeType == AuthException) {
+      _linkErrors.add(const AuthFailure(invalidLinkMessage));
     }
   }
 

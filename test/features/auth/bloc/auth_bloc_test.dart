@@ -17,6 +17,7 @@ void main() {
   setUp(() {
     repo = _MockAuthRepository();
     when(() => repo.passwordRecovery).thenAnswer((_) => const Stream.empty());
+    when(() => repo.linkErrors).thenAnswer((_) => const Stream.empty());
   });
 
   group('AuthBloc', () {
@@ -53,6 +54,23 @@ void main() {
       build: () => AuthBloc(authRepository: repo),
       act: (bloc) => bloc.add(const AuthSignOutRequested()),
       errors: () => [isA<AuthFailure>()],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'surfaces a link error once, then clears it',
+      setUp: () {
+        when(() => repo.user).thenAnswer((_) => const Stream.empty());
+        when(() => repo.linkErrors)
+            .thenAnswer((_) => Stream.value(const AuthFailure('Link expired')));
+      },
+      build: () => AuthBloc(authRepository: repo),
+      act: (bloc) => bloc.add(const AuthSubscriptionRequested()),
+      expect: () => [
+        const AuthState.unknown().withLinkError(
+          const AuthFailure('Link expired'),
+        ),
+        const AuthState.unknown(),
+      ],
     );
 
     group('password recovery', () {

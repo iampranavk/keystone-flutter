@@ -8,20 +8,26 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 final GetIt getIt = GetIt.instance;
 
 Future<void> configureDependencies() async {
+  final supabase = Supabase.instance.client;
+
+  // Registered first and eagerly (before any await): AuthRepository starts
+  // listening for auth link errors immediately, so an expired link that
+  // launched the app is not missed.
+  getIt
+    ..registerSingleton<SupabaseClient>(supabase)
+    ..registerSingleton<AuthRepository>(
+      AuthRepository(
+        client: supabase,
+        authRedirectUrl: AppConfig.authRedirectUrl,
+      ),
+      dispose: (repository) => repository.dispose(),
+    );
+
   final prefs = await SharedPreferences.getInstance();
 
   getIt
     ..registerSingleton<SharedPreferences>(prefs)
-    ..registerSingleton<SupabaseClient>(Supabase.instance.client);
-
-  getIt.registerLazySingleton<AuthRepository>(
-    () => AuthRepository(
-      client: getIt<SupabaseClient>(),
-      authRedirectUrl: AppConfig.authRedirectUrl,
-    ),
-  );
-
-  getIt.registerLazySingleton<OnboardingRepository>(
-    () => OnboardingRepository(getIt<SharedPreferences>()),
-  );
+    ..registerLazySingleton<OnboardingRepository>(
+      () => OnboardingRepository(prefs),
+    );
 }

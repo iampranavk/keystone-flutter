@@ -3,7 +3,7 @@ part of 'auth_bloc.dart';
 enum AuthStatus { unknown, authenticated, unauthenticated, passwordRecovery }
 
 final class AuthState extends Equatable {
-  const new _({this.status = AuthStatus.unknown, this.user});
+  const new _({this.status = AuthStatus.unknown, this.user, this.linkError});
 
   const new unknown() : this._();
 
@@ -20,6 +20,13 @@ final class AuthState extends Equatable {
   final AuthStatus status;
   final AppUser? user;
 
+  /// Set briefly when an auth link could not be used, so the app can tell
+  /// the user once. Cleared right after.
+  final AuthFailure? linkError;
+
+  AuthState withLinkError(AuthFailure? error) =>
+      AuthState._(status: status, user: user, linkError: error);
+
   @override
-  List<Object?> get props => [status, user];
+  List<Object?> get props => [status, user, linkError];
 }
