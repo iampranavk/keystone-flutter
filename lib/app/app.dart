@@ -7,6 +7,7 @@ import 'package:keystone_flutter/features/auth/bloc/auth_bloc.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:keystone_flutter/features/onboarding/data/onboarding_repository.dart';
+import 'package:keystone_flutter/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 class KeystoneApp extends StatelessWidget {
@@ -72,7 +73,9 @@ class _AppViewState extends State<_AppView> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'Keystone',
+      onGenerateTitle: (context) => context.l10n.appTitle,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
@@ -90,7 +93,7 @@ class _AppViewState extends State<_AppView> {
             action: signedIn
                 ? null
                 : SnackBarAction(
-                    label: 'Request new link',
+                    label: context.l10n.authLinkRequestNew,
                     onPressed: () =>
                         _appRouter.router.go(AppRoutes.forgotPassword),
                   ),

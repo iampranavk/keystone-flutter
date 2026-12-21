@@ -55,3 +55,6 @@ env.json
 supabase/.temp/
 supabase/.branches/
 supabase/.env
+
+# Generated localizations (flutter gen-l10n)
+lib/l10n/gen/

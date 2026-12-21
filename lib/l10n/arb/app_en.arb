@@ -1,0 +1,197 @@
+{
+  "@@locale": "en",
+  "appTitle": "Keystone",
+  "@appTitle": {
+    "description": "App name in the task switcher. Set by tool/rename.dart."
+  },
+  "commonEmailLabel": "Email",
+  "@commonEmailLabel": {
+    "description": "Label of the email field on auth forms."
+  },
+  "commonPasswordLabel": "Password",
+  "@commonPasswordLabel": {
+    "description": "Default label of password fields."
+  },
+  "commonShowPassword": "Show password",
+  "@commonShowPassword": {
+    "description": "Tooltip of the eye icon that reveals the password."
+  },
+  "commonHidePassword": "Hide password",
+  "@commonHidePassword": {
+    "description": "Tooltip of the eye icon that hides the password again."
+  },
+  "commonBackToLogin": "Back to log in",
+  "@commonBackToLogin": {
+    "description": "Button that returns to the login screen."
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Button that abandons the current flow."
+  },
+  "validationEmailRequired": "Email is required",
+  "@validationEmailRequired": {
+    "description": "Form error when the email field is empty."
+  },
+  "validationEmailInvalid": "Enter a valid email",
+  "@validationEmailInvalid": {
+    "description": "Form error when the email is not in a valid format."
+  },
+  "validationPasswordRequired": "Password is required",
+  "@validationPasswordRequired": {
+    "description": "Form error when a new password field is empty."
+  },
+  "validationPasswordTooShort": "Use at least {min} characters",
+  "@validationPasswordTooShort": {
+    "description": "Form error when a new password is too short.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "validationPasswordsDoNotMatch": "Passwords do not match",
+  "@validationPasswordsDoNotMatch": {
+    "description": "Form error when the confirmation differs from the password."
+  },
+  "validationFieldRequired": "This field is required",
+  "@validationFieldRequired": {
+    "description": "Generic form error for an empty required field."
+  },
+  "onboardingGetStarted": "Get started",
+  "@onboardingGetStarted": {
+    "description": "Button that finishes onboarding on first launch."
+  },
+  "loginTitle": "Welcome back",
+  "@loginTitle": {
+    "description": "Heading of the login screen."
+  },
+  "loginForgotPassword": "Forgot password?",
+  "@loginForgotPassword": {
+    "description": "Link from the login screen to password reset."
+  },
+  "loginSubmit": "Log in",
+  "@loginSubmit": {
+    "description": "Submit button on the login screen."
+  },
+  "loginNoAccount": "Don't have an account? Sign up",
+  "@loginNoAccount": {
+    "description": "Link from the login screen to sign-up."
+  },
+  "loginFailed": "Login failed",
+  "@loginFailed": {
+    "description": "Fallback error when login fails without a message."
+  },
+  "registerTitle": "Create account",
+  "@registerTitle": {
+    "description": "Heading of the sign-up screen."
+  },
+  "registerConfirmPasswordLabel": "Confirm password",
+  "@registerConfirmPasswordLabel": {
+    "description": "Label of the repeat-password field on sign-up."
+  },
+  "registerSubmit": "Sign up",
+  "@registerSubmit": {
+    "description": "Submit button on the sign-up screen."
+  },
+  "registerHaveAccount": "Already have an account? Log in",
+  "@registerHaveAccount": {
+    "description": "Link from the sign-up screen to login."
+  },
+  "registerFailed": "Sign up failed",
+  "@registerFailed": {
+    "description": "Fallback error when sign-up fails without a message."
+  },
+  "registerCheckEmail": "Check your email to confirm your account.",
+  "@registerCheckEmail": {
+    "description": "Shown after sign-up when email confirmation is required."
+  },
+  "forgotPasswordTitle": "Forgot password?",
+  "@forgotPasswordTitle": {
+    "description": "Heading of the screen that requests a reset link."
+  },
+  "forgotPasswordSubtitle": "Enter your email and we'll send you a reset link.",
+  "@forgotPasswordSubtitle": {
+    "description": "Explanation under the forgot-password heading."
+  },
+  "forgotPasswordSubmit": "Send reset link",
+  "@forgotPasswordSubmit": {
+    "description": "Submit button that emails a password reset link."
+  },
+  "forgotPasswordFailed": "Could not send the reset link",
+  "@forgotPasswordFailed": {
+    "description": "Fallback error when the reset email can't be sent."
+  },
+  "forgotPasswordSentTitle": "Check your email",
+  "@forgotPasswordSentTitle": {
+    "description": "Heading after a reset link has been requested."
+  },
+  "forgotPasswordSentMessage": "If an account exists for {email}, you will receive a link to reset your password.",
+  "@forgotPasswordSentMessage": {
+    "description": "Deliberately vague: never reveal whether an account exists.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "you@example.com"
+      }
+    }
+  },
+  "resetPasswordTitle": "Set a new password",
+  "@resetPasswordTitle": {
+    "description": "Heading of the screen opened from a reset link."
+  },
+  "resetPasswordSubtitle": "Choose a new password for your account.",
+  "@resetPasswordSubtitle": {
+    "description": "Explanation under the set-new-password heading."
+  },
+  "resetPasswordNewLabel": "New password",
+  "@resetPasswordNewLabel": {
+    "description": "Label of the new password field."
+  },
+  "resetPasswordConfirmLabel": "Confirm new password",
+  "@resetPasswordConfirmLabel": {
+    "description": "Label of the repeat-new-password field."
+  },
+  "resetPasswordSubmit": "Update password",
+  "@resetPasswordSubmit": {
+    "description": "Submit button that saves the new password."
+  },
+  "resetPasswordFailed": "Could not update your password",
+  "@resetPasswordFailed": {
+    "description": "Fallback error when saving the new password fails."
+  },
+  "resetPasswordSuccess": "Password updated.",
+  "@resetPasswordSuccess": {
+    "description": "Confirmation after the new password is saved."
+  },
+  "authLinkRequestNew": "Request new link",
+  "@authLinkRequestNew": {
+    "description": "Snackbar action shown when an email link expired or was used."
+  },
+  "homeTitle": "Home",
+  "@homeTitle": {
+    "description": "App bar title of the home screen."
+  },
+  "homeSignedInAs": "Signed in as {email}",
+  "@homeSignedInAs": {
+    "description": "Shows which account is signed in.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "you@example.com"
+      }
+    }
+  },
+  "homeSignOut": "Sign out",
+  "@homeSignOut": {
+    "description": "Tooltip of the sign-out icon in the home app bar."
+  },
+  "notFoundTitle": "Page not found",
+  "@notFoundTitle": {
+    "description": "Heading shown for an unknown route or link."
+  },
+  "notFoundGoHome": "Go home",
+  "@notFoundGoHome": {
+    "description": "Button on the not-found screen that returns home."
+  }
+}

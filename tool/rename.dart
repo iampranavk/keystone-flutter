@@ -225,11 +225,12 @@ Map<String, String> _collectChanges(_Identity current, _Identity next) {
   );
 
   // App title and the VS Code launch configuration name.
+  // App title (localized) and the VS Code launch configuration name.
   edit(
-    'lib/app/app.dart',
+    'lib/l10n/arb/app_en.arb',
     (c) => c.replaceFirstMapped(
-      RegExp("(title: )'[^']*'"),
-      (m) => "${m[1]}'${_dartString(next.displayName)}'",
+      RegExp(r'("appTitle":\s*")[^"]*(")'),
+      (m) => '${m[1]}${_json(next.displayName)}${m[2]}',
     ),
   );
   edit(
@@ -424,10 +425,8 @@ String _xml(String value) => value
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 
-String _dartString(String value) => value
-    .replaceAll(r'\', r'\\')
-    .replaceAll("'", r"\'")
-    .replaceAll(r'$', r'\$');
+String _json(String value) =>
+    value.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
 
 void _printPlan(_Identity current, _Identity next) {
   void row(String label, String from, String to) {

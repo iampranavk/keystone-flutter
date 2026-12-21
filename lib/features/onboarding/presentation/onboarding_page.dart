@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keystone_flutter/features/onboarding/cubit/onboarding_cubit.dart';
+import 'package:keystone_flutter/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OnboardingPage extends StatelessWidget {
@@ -11,7 +12,7 @@ class OnboardingPage extends StatelessWidget {
       body: Center(
         child: FilledButton(
           onPressed: () => context.read<OnboardingCubit>().complete(),
-          child: const Text('Get started'),
+          child: Text(context.l10n.onboardingGetStarted),
         ),
       ),
     );

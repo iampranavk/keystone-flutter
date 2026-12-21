@@ -8,6 +8,7 @@ import 'package:keystone_flutter/core/widgets/loading_button.dart';
 import 'package:keystone_flutter/features/auth/cubit/forgot_password_cubit.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/auth/presentation/widgets/auth_form_layout.dart';
+import 'package:keystone_flutter/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ForgotPasswordPage extends StatelessWidget {
@@ -48,6 +49,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final status = context.select<ForgotPasswordCubit, FormStatus>(
       (cubit) => cubit.state.status,
     );
@@ -56,27 +58,26 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
       listenWhen: (previous, current) =>
           previous.status != current.status &&
           current.status == FormStatus.failure,
-      listener: (context, state) => context.showSnackBar(
-        state.errorMessage ?? 'Could not send the reset link',
-      ),
+      listener: (context, state) =>
+          context.showSnackBar(state.errorMessage ?? l10n.forgotPasswordFailed),
       child: status == FormStatus.success
           ? AuthFormLayout(
-              title: 'Check your email',
+              title: l10n.forgotPasswordSentTitle,
               // Deliberately vague: never reveal whether an account exists.
-              subtitle:
-                  'If an account exists for ${_emailController.text.trim()}, '
-                  'you will receive a link to reset your password.',
+              subtitle: l10n.forgotPasswordSentMessage(
+                _emailController.text.trim(),
+              ),
               formKey: _formKey,
               children: [
                 FilledButton(
                   onPressed: () => context.go(AppRoutes.login),
-                  child: const Text('Back to log in'),
+                  child: Text(l10n.commonBackToLogin),
                 ),
               ],
             )
           : AuthFormLayout(
-              title: 'Forgot password?',
-              subtitle: "Enter your email and we'll send you a reset link.",
+              title: l10n.forgotPasswordTitle,
+              subtitle: l10n.forgotPasswordSubtitle,
               formKey: _formKey,
               children: [
                 EmailField(
@@ -86,14 +87,14 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                 ),
                 const SizedBox(height: 24),
                 LoadingButton(
-                  label: 'Send reset link',
+                  label: l10n.forgotPasswordSubmit,
                   isLoading: status.isSubmitting,
                   onPressed: _submit,
                 ),
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: () => context.go(AppRoutes.login),
-                  child: const Text('Back to log in'),
+                  child: Text(l10n.commonBackToLogin),
                 ),
               ],
             ),

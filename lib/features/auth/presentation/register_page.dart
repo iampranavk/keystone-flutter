@@ -10,6 +10,7 @@ import 'package:keystone_flutter/core/widgets/password_field.dart';
 import 'package:keystone_flutter/features/auth/cubit/register_cubit.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/auth/presentation/widgets/auth_form_layout.dart';
+import 'package:keystone_flutter/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RegisterPage extends StatelessWidget {
@@ -55,6 +56,7 @@ class _RegisterViewState extends State<_RegisterView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isSubmitting = context.select<RegisterCubit, bool>(
       (cubit) => cubit.state.status.isSubmitting,
     );
@@ -63,46 +65,46 @@ class _RegisterViewState extends State<_RegisterView> {
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         if (state.status == FormStatus.failure) {
-          context.showSnackBar(state.errorMessage ?? 'Sign up failed');
+          context.showSnackBar(state.errorMessage ?? l10n.registerFailed);
         } else if (state.status == FormStatus.success &&
             state.emailConfirmationRequired) {
           context
-            ..showSnackBar('Check your email to confirm your account.')
+            ..showSnackBar(l10n.registerCheckEmail)
             ..go(AppRoutes.login);
         }
         // Success with a session: the router redirects to /home.
       },
       child: AuthFormLayout(
-        title: 'Create account',
+        title: l10n.registerTitle,
         formKey: _formKey,
         children: [
           EmailField(controller: _emailController),
           const SizedBox(height: 16),
           PasswordField(
             controller: _passwordController,
-            validator: Validators.newPassword,
+            validator: Validators.newPassword(l10n),
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.newPassword],
           ),
           const SizedBox(height: 16),
           PasswordField(
             controller: _confirmController,
-            label: 'Confirm password',
+            label: l10n.registerConfirmPasswordLabel,
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.newPassword],
             onFieldSubmitted: (_) => _submit(),
-            validator: Validators.matches(() => _passwordController.text),
+            validator: Validators.matches(l10n, () => _passwordController.text),
           ),
           const SizedBox(height: 24),
           LoadingButton(
-            label: 'Sign up',
+            label: l10n.registerSubmit,
             isLoading: isSubmitting,
             onPressed: _submit,
           ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => context.go(AppRoutes.login),
-            child: const Text('Already have an account? Log in'),
+            child: Text(l10n.registerHaveAccount),
           ),
         ],
       ),

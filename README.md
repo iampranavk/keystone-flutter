@@ -25,6 +25,7 @@ to grow from. It runs fully locally — no Supabase account needed to start.
 - **Tested** — bloc, cubit, repository and navigation tests
 - **Strict lints** — [very_good_analysis](https://pub.dev/packages/very_good_analysis), enforced in CI
 - **Local-first** — the whole backend runs on your machine with the Supabase CLI
+- **Localization-ready** — every string in one ARB file; add a language with one more
 
 ## Tech stack
 
@@ -224,6 +225,24 @@ only work on the device that asked for them.
 If a link has expired or was already used, the app opens and shows _"This link
 is invalid or has expired"_ with a **Request new link** action — including when
 the link is what launched the app.
+
+## Localization
+
+All user-facing text lives in `lib/l10n/arb/app_en.arb`. Use it in widgets with
+`context.l10n`:
+
+​`dart
+Text(context.l10n.loginTitle)
+​`
+
+**Add a string:** add a key to `app_en.arb`, then run `flutter pub get` (or
+`flutter gen-l10n`) to regenerate `lib/l10n/gen/`. That folder is generated
+and git-ignored.
+Give every key a `@key` block with a `description`, so translators know
+where and how the text is used.
+
+**Add a language:** copy `app_en.arb` to e.g. `app_ml.arb`, set `"@@locale": "ml"`
+and translate the values. It's picked up automatically.
 
 ## Adding a feature
 

@@ -1,4 +1,5 @@
 import 'package:keystone_flutter/core/utils/validators.dart';
+import 'package:keystone_flutter/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EmailField extends StatelessWidget {
@@ -22,8 +23,8 @@ class EmailField extends StatelessWidget {
       onFieldSubmitted: onFieldSubmitted,
       autofillHints: const [AutofillHints.email],
       autocorrect: false,
-      decoration: const InputDecoration(labelText: 'Email'),
-      validator: Validators.email,
+      decoration: InputDecoration(labelText: context.l10n.commonEmailLabel),
+      validator: Validators.email(context.l10n),
     );
   }
 }

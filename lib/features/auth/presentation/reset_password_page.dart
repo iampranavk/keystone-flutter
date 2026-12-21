@@ -8,6 +8,7 @@ import 'package:keystone_flutter/features/auth/bloc/auth_bloc.dart';
 import 'package:keystone_flutter/features/auth/cubit/reset_password_cubit.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/auth/presentation/widgets/auth_form_layout.dart';
+import 'package:keystone_flutter/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shown after the user opens a password-reset link. The router keeps them
@@ -52,6 +53,7 @@ class _ResetPasswordViewState extends State<_ResetPasswordView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isSubmitting = context.select<ResetPasswordCubit, bool>(
       (cubit) => cubit.state.status.isSubmitting,
     );
@@ -60,39 +62,37 @@ class _ResetPasswordViewState extends State<_ResetPasswordView> {
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         if (state.status == FormStatus.failure) {
-          context.showSnackBar(
-            state.errorMessage ?? 'Could not update your password',
-          );
+          context.showSnackBar(state.errorMessage ?? l10n.resetPasswordFailed);
         } else if (state.status == FormStatus.success) {
-          context.showSnackBar('Password updated.');
+          context.showSnackBar(l10n.resetPasswordSuccess);
           // Leaves recovery mode; the router then moves to /home.
           context.read<AuthBloc>().add(const AuthPasswordRecoveryCompleted());
         }
       },
       child: AuthFormLayout(
-        title: 'Set a new password',
-        subtitle: 'Choose a new password for your account.',
+        title: l10n.resetPasswordTitle,
+        subtitle: l10n.resetPasswordSubtitle,
         formKey: _formKey,
         children: [
           PasswordField(
             controller: _passwordController,
-            label: 'New password',
-            validator: Validators.newPassword,
+            label: l10n.resetPasswordNewLabel,
+            validator: Validators.newPassword(l10n),
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.newPassword],
           ),
           const SizedBox(height: 16),
           PasswordField(
             controller: _confirmController,
-            label: 'Confirm new password',
-            validator: Validators.matches(() => _passwordController.text),
+            label: l10n.resetPasswordConfirmLabel,
+            validator: Validators.matches(l10n, () => _passwordController.text),
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.newPassword],
             onFieldSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: 24),
           LoadingButton(
-            label: 'Update password',
+            label: l10n.resetPasswordSubmit,
             isLoading: isSubmitting,
             onPressed: _submit,
           ),
@@ -100,7 +100,7 @@ class _ResetPasswordViewState extends State<_ResetPasswordView> {
           TextButton(
             onPressed: () =>
                 context.read<AuthBloc>().add(const AuthSignOutRequested()),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
         ],
       ),

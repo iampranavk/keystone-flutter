@@ -1,28 +1,43 @@
+import 'package:flutter/widgets.dart';
+import 'package:keystone_flutter/l10n/l10n.dart';
+
+/// Form validators with localized messages. Each takes the current
+/// [AppLocalizations], e.g. `validator: Validators.email(context.l10n)`.
 abstract final class Validators {
+  /// Supabase's default minimum password length.
+  static const minPasswordLength = 6;
+
   static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
-  static String? email(String? value) {
+  static FormFieldValidator<String> email(AppLocalizations l10n) => (value) {
     final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Email is required';
-    if (!_emailRegex.hasMatch(email)) return 'Enter a valid email';
+    if (email.isEmpty) return l10n.validationEmailRequired;
+    if (!_emailRegex.hasMatch(email)) return l10n.validationEmailInvalid;
     return null;
-  }
+  };
 
-  /// For sign-up: matches Supabase's default minimum length.
-  static String? newPassword(String? value) {
-    if (value == null || value.isEmpty) return 'Password is required';
-    if (value.length < 6) return 'Use at least 6 characters';
-    return null;
-  }
+  /// For choosing a password (sign-up, reset).
+  static FormFieldValidator<String> newPassword(AppLocalizations l10n) =>
+      (value) {
+        if (value == null || value.isEmpty) {
+          return l10n.validationPasswordRequired;
+        }
+        if (value.length < minPasswordLength) {
+          return l10n.validationPasswordTooShort(minPasswordLength);
+        }
+        return null;
+      };
 
   /// Validates that a field equals another, e.g. "confirm password".
   /// [other] is read at validation time, so pass a getter.
-  static String? Function(String?) matches(
-    String Function() other, {
-    String message = 'Passwords do not match',
-  }) =>
-      (value) => value == other() ? null : message;
+  static FormFieldValidator<String> matches(
+    AppLocalizations l10n,
+    String Function() other,
+  ) =>
+      (value) => value == other() ? null : l10n.validationPasswordsDoNotMatch;
 
-  static String? notEmpty(String? value) =>
-      (value == null || value.isEmpty) ? 'This field is required' : null;
+  static FormFieldValidator<String> notEmpty(AppLocalizations l10n) =>
+      (value) => (value == null || value.isEmpty)
+      ? l10n.validationFieldRequired
+      : null;
 }
