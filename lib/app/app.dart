@@ -7,11 +7,13 @@ import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/auth/presentation/extensions/auth_failure_x.dart';
 import 'package:keystone_flutter/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:keystone_flutter/features/onboarding/data/onboarding_repository.dart';
+import 'package:keystone_flutter/features/profile/data/profile_repository.dart';
 import 'package:keystone_flutter/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 class KeystoneApp extends StatelessWidget {
   const new({
+    required this.profileRepository,
     required this.authRepository,
     required this.onboardingRepository,
     super.key,
@@ -19,6 +21,7 @@ class KeystoneApp extends StatelessWidget {
 
   final AuthRepository authRepository;
   final OnboardingRepository onboardingRepository;
+  final ProfileRepository profileRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +31,7 @@ class KeystoneApp extends StatelessWidget {
         providers: [
           RepositoryProvider.value(value: authRepository),
           RepositoryProvider.value(value: onboardingRepository),
+          RepositoryProvider.value(value: profileRepository),
         ],
         child: MultiBlocProvider(
           providers: [
@@ -88,19 +92,6 @@ class _AppViewState extends State<_AppView> {
           if (error != null) {
             context.showSnackBar(error.localizedMessage(context.l10n));
           }
-          // if (error == null) return;
-          // // Signed-in users can't request a reset link; just inform them.
-          // final signedIn = state.status == AuthStatus.authenticated;
-          // context.showSnackBar(
-          //   error.localizedMessage(context.l10n),
-          //   action: signedIn
-          //       ? null
-          //       : SnackBarAction(
-          //           label: context.l10n.authLinkRequestNew,
-          //           onPressed: () =>
-          //               _appRouter.router.go(AppRoutes.forgotPassword),
-          //         ),
-          // );
         },
         child: child ?? const SizedBox.shrink(),
       ),

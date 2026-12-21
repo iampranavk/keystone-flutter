@@ -27,6 +27,7 @@ to grow from. It runs fully locally — no Supabase account needed to start.
 - **Local-first** — the whole backend runs on your machine with the Supabase CLI
 - **Localization-ready** — every string in one ARB file; add a language with one more
 - **Magic link sign-in** — passwordless login (and sign-up) by email link
+- **User profiles** — a profiles table with row level security, created automatically on sign-up
 
 ## Tech stack
 
@@ -245,6 +246,21 @@ where and how the text is used.
 **Add a language:** copy `app_en.arb` to e.g. `app_ml.arb`, set `"@@locale": "ml"`
 and translate the values. It's picked up automatically.
 
+## Database
+
+Schema changes live in `supabase/migrations/` and are applied in order.
+
+​`bash
+supabase migration new add_something   # create a migration file
+supabase migration up                  # apply new migrations locally
+supabase db reset                      # rebuild from scratch (deletes local data)
+supabase test db                       # run the database tests
+​`
+
+Every table gets row level security. `profiles` shows the pattern: users can
+read and update only their own row, and `supabase/tests/database/` checks
+those rules.
+
 ## Adding a feature
 
 1. Create `lib/features/<name>/` with `data/`, `cubit/` (or `bloc/`) and `presentation/`.
@@ -320,7 +336,7 @@ profile and fully restart VS Code.
 - [x] Auth deep links
 - [x] Magic link sign-in
 - [ ] Google & Apple sign-in
-- [ ] User profiles table with RLS
+- [x] User profiles table with RLS
 - [x] Localization
 
 ## Contributing

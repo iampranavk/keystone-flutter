@@ -13,6 +13,7 @@ import 'package:keystone_flutter/features/auth/presentation/reset_password_page.
 import 'package:keystone_flutter/features/home/presentation/home_page.dart';
 import 'package:keystone_flutter/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:keystone_flutter/features/onboarding/presentation/onboarding_page.dart';
+import 'package:keystone_flutter/features/profile/presentation/profile_page.dart';
 import 'package:keystone_flutter/features/splash/presentation/splash_page.dart';
 
 class AppRouter {
@@ -63,6 +64,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.magicLink,
         builder: (context, state) => const MagicLinkPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        builder: (context, state) => const ProfilePage(),
       ),
     ],
   );

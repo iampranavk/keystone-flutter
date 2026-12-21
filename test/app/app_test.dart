@@ -11,6 +11,9 @@ import 'package:keystone_flutter/features/auth/presentation/reset_password_page.
 import 'package:keystone_flutter/features/home/presentation/home_page.dart';
 import 'package:keystone_flutter/features/onboarding/data/onboarding_repository.dart';
 import 'package:keystone_flutter/features/onboarding/presentation/onboarding_page.dart';
+import 'package:keystone_flutter/features/profile/data/models/profile.dart';
+import 'package:keystone_flutter/features/profile/data/profile_repository.dart';
+import 'package:keystone_flutter/features/profile/presentation/profile_page.dart';
 import 'package:keystone_flutter/l10n/l10n.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -18,14 +21,18 @@ class _MockAuthRepository extends Mock implements AuthRepository;
 
 class _MockOnboardingRepository extends Mock implements OnboardingRepository;
 
+class _MockProfileRepository extends Mock implements ProfileRepository;
+
 void main() {
   final l10n = lookupAppLocalizations(const Locale('en'));
   late AuthRepository auth;
   late OnboardingRepository onboarding;
+  late ProfileRepository profiles;
 
   setUp(() {
     auth = _MockAuthRepository();
     onboarding = _MockOnboardingRepository();
+    profiles = _MockProfileRepository();
     when(() => auth.user).thenAnswer((_) => Stream.value(null));
     when(() => auth.passwordRecovery).thenAnswer((_) => const Stream.empty());
     when(() => auth.linkErrors).thenAnswer((_) => const Stream.empty());
@@ -33,7 +40,11 @@ void main() {
 
   Future<void> pumpApp(WidgetTester tester) async {
     await tester.pumpWidget(
-      KeystoneApp(authRepository: auth, onboardingRepository: onboarding),
+      KeystoneApp(
+        authRepository: auth,
+        onboardingRepository: onboarding,
+        profileRepository: profiles,
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -120,5 +131,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MagicLinkPage), findsOneWidget);
+  });
+
+  testWidgets('home → profile shows the saved display name', (tester) async {
+    when(() => onboarding.isCompleted).thenReturn(true);
+    when(
+      () => auth.user,
+    ).thenAnswer((_) => Stream.value(const AppUser(id: '1', email: 'a@b.co')));
+    when(() => profiles.fetchProfile('1'))
+        .thenAnswer((_) async => const Profile(id: '1', displayName: 'Pranav'));
+    await pumpApp(tester);
+
+    await tester.tap(find.byTooltip(l10n.homeProfile));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProfilePage), findsOneWidget);
+    expect(find.text('Pranav'), findsOneWidget);
   });
 }

@@ -24,6 +24,10 @@
   "@commonBackToLogin": {
     "description": "Button that returns to the login screen."
   },
+  "commonRetry": "Try again",
+  "@commonRetry": {
+    "description": "Button that retries something that failed to load."
+  },
   "commonCancel": "Cancel",
   "@commonCancel": {
     "description": "Button that abandons the current flow."
@@ -202,13 +206,13 @@
   "@resetPasswordSuccess": {
     "description": "Confirmation after the new password is saved."
   },
-  "authErrorTimeout": "Request timed out. Check your connection.",
-  "@authErrorTimeout": {
-    "description": "Error when an auth request takes too long."
+  "errorTimeout": "Request timed out. Check your connection.",
+  "@errorTimeout": {
+    "description": "Error when a request to the server takes too long."
   },
-  "authErrorUnexpected": "Something went wrong. Please try again.",
-  "@authErrorUnexpected": {
-    "description": "Error for an unexpected auth failure."
+  "errorUnexpected": "Something went wrong. Please try again.",
+  "@errorUnexpected": {
+    "description": "Error for an unexpected failure; details are logged."
   },
   "authErrorInvalidLink": "This link is invalid or has expired.",
   "@authErrorInvalidLink": {
@@ -231,6 +235,34 @@
   "homeSignOut": "Sign out",
   "@homeSignOut": {
     "description": "Tooltip of the sign-out icon in the home app bar."
+  },
+  "homeProfile": "Profile",
+  "@homeProfile": {
+    "description": "Tooltip of the profile icon in the home app bar."
+  },
+  "profileTitle": "Profile",
+  "@profileTitle": {
+    "description": "App bar title of the profile screen."
+  },
+  "profileDisplayNameLabel": "Display name",
+  "@profileDisplayNameLabel": {
+    "description": "Label of the field for the name other people see."
+  },
+  "profileSave": "Save",
+  "@profileSave": {
+    "description": "Button that saves profile changes."
+  },
+  "profileSaved": "Profile saved.",
+  "@profileSaved": {
+    "description": "Confirmation after the profile is saved."
+  },
+  "profileSaveFailed": "Could not save your profile",
+  "@profileSaveFailed": {
+    "description": "Fallback error when saving the profile fails."
+  },
+  "profileLoadFailed": "Could not load your profile.",
+  "@profileLoadFailed": {
+    "description": "Shown when the profile can't be loaded."
   },
   "notFoundTitle": "Page not found",
   "@notFoundTitle": {

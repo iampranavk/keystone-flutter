@@ -11,11 +11,11 @@ void main() {
     test('uses localized text for app-side failures', () {
       expect(
         const AuthFailure.timeout().localizedMessage(l10n),
-        l10n.authErrorTimeout,
+        l10n.errorTimeout,
       );
       expect(
         const AuthFailure.unexpected().localizedMessage(l10n),
-        l10n.authErrorUnexpected,
+        l10n.errorUnexpected,
       );
       expect(
         const AuthFailure.invalidLink().localizedMessage(l10n),

@@ -7,6 +7,7 @@ abstract final class AppRoutes {
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
   static const home = '/home';
+  static const profile = '/profile';
 
   /// Routes only reachable while signed out.
   static const Set<String> authRoutes = {

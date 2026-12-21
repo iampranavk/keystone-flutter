@@ -6,6 +6,7 @@ import 'package:keystone_flutter/app/di/injection.dart';
 import 'package:keystone_flutter/core/config/env.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/onboarding/data/onboarding_repository.dart';
+import 'package:keystone_flutter/features/profile/data/profile_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -16,7 +17,6 @@ Future<void> main() async {
   await Supabase.initialize(
     url: Env.supabaseUrl,
     publishableKey: Env.supabasePublishableKey,
-    debug: true,
   );
   await configureDependencies();
 
@@ -24,6 +24,7 @@ Future<void> main() async {
     KeystoneApp(
       authRepository: getIt<AuthRepository>(),
       onboardingRepository: getIt<OnboardingRepository>(),
+      profileRepository: getIt<ProfileRepository>(),
     ),
   );
 }

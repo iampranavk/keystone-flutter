@@ -5,9 +5,9 @@ extension AuthFailureX on AuthFailure {
   /// The message to show the user, in the current language. Supabase's own
   /// messages are passed through unchanged.
   String localizedMessage(AppLocalizations l10n) => switch (type) {
-    AuthFailureType.timeout => l10n.authErrorTimeout,
-    AuthFailureType.unexpected => l10n.authErrorUnexpected,
+    AuthFailureType.timeout => l10n.errorTimeout,
+    AuthFailureType.unexpected => l10n.errorUnexpected,
     AuthFailureType.invalidLink => l10n.authErrorInvalidLink,
-    AuthFailureType.server => serverMessage ?? l10n.authErrorUnexpected,
+    AuthFailureType.server => serverMessage ?? l10n.errorUnexpected,
   };
 }
