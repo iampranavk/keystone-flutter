@@ -82,6 +82,44 @@
   "@loginFailed": {
     "description": "Fallback error when login fails without a message."
   },
+  "loginOr": "or",
+  "@loginOr": {
+    "description": "Divider between password login and the sign-in link button."
+  },
+  "loginWithMagicLink": "Email me a sign-in link",
+  "@loginWithMagicLink": {
+    "description": "Button on the login screen that opens passwordless sign-in."
+  },
+  "magicLinkTitle": "Sign in with email",
+  "@magicLinkTitle": {
+    "description": "Heading of the passwordless sign-in screen."
+  },
+  "magicLinkSubtitle": "We'll email you a link that signs you in. No password needed.",
+  "@magicLinkSubtitle": {
+    "description": "Explanation under the passwordless sign-in heading."
+  },
+  "magicLinkSubmit": "Send sign-in link",
+  "@magicLinkSubmit": {
+    "description": "Submit button that emails a one-time sign-in link."
+  },
+  "magicLinkFailed": "Could not send the sign-in link",
+  "@magicLinkFailed": {
+    "description": "Fallback error when the sign-in email can't be sent."
+  },
+  "magicLinkSentTitle": "Check your email",
+  "@magicLinkSentTitle": {
+    "description": "Heading after a sign-in link has been sent."
+  },
+  "magicLinkSentMessage": "We sent a sign-in link to {email}. Open it on this device to continue.",
+  "@magicLinkSentMessage": {
+    "description": "Shown after a sign-in link is sent. Links only work on the device that asked for them.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "you@example.com"
+      }
+    }
+  },
   "registerTitle": "Create account",
   "@registerTitle": {
     "description": "Heading of the sign-up screen."
@@ -175,10 +213,6 @@
   "authErrorInvalidLink": "This link is invalid or has expired.",
   "@authErrorInvalidLink": {
     "description": "Error when an email link has expired or was already used."
-  },
-  "authLinkRequestNew": "Request new link",
-  "@authLinkRequestNew": {
-    "description": "Snackbar action shown when an email link expired or was used."
   },
   "homeTitle": "Home",
   "@homeTitle": {

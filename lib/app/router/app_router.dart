@@ -7,6 +7,7 @@ import 'package:keystone_flutter/app/router/stream_listenable.dart';
 import 'package:keystone_flutter/features/auth/bloc/auth_bloc.dart';
 import 'package:keystone_flutter/features/auth/presentation/forgot_password_page.dart';
 import 'package:keystone_flutter/features/auth/presentation/login_page.dart';
+import 'package:keystone_flutter/features/auth/presentation/magic_link_page.dart';
 import 'package:keystone_flutter/features/auth/presentation/register_page.dart';
 import 'package:keystone_flutter/features/auth/presentation/reset_password_page.dart';
 import 'package:keystone_flutter/features/home/presentation/home_page.dart';
@@ -58,6 +59,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.resetPassword,
         builder: (context, state) => const ResetPasswordPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.magicLink,
+        builder: (context, state) => const MagicLinkPage(),
       ),
     ],
   );

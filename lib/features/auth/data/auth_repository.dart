@@ -66,6 +66,13 @@ class AuthRepository {
         : SignUpResult.signedIn;
   }
 
+  /// Emails a one-time sign-in link that deep-links back into the app.
+  /// Opening it signs the user in; if the email has no account yet, one is
+  /// created (passwordless sign-up).
+  Future<void> sendMagicLink(String email) => _guard(
+    () => _auth.signInWithOtp(email: email, emailRedirectTo: _authRedirectUrl),
+  );
+
   /// Sends a reset link that deep-links back into the app.
   Future<void> sendPasswordResetEmail(String email) => _guard(
     () => _auth.resetPasswordForEmail(email, redirectTo: _authRedirectUrl),

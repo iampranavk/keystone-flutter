@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keystone_flutter/app/router/app_router.dart';
-import 'package:keystone_flutter/app/router/app_routes.dart';
 import 'package:keystone_flutter/core/extensions/build_context_x.dart';
 import 'package:keystone_flutter/core/theme/app_theme.dart';
 import 'package:keystone_flutter/features/auth/bloc/auth_bloc.dart';
@@ -86,19 +85,22 @@ class _AppViewState extends State<_AppView> {
         listenWhen: (previous, current) => current.linkError != null,
         listener: (context, state) {
           final error = state.linkError;
-          if (error == null) return;
-          // Signed-in users can't request a reset link; just inform them.
-          final signedIn = state.status == AuthStatus.authenticated;
-          context.showSnackBar(
-            error.localizedMessage(context.l10n),
-            action: signedIn
-                ? null
-                : SnackBarAction(
-                    label: context.l10n.authLinkRequestNew,
-                    onPressed: () =>
-                        _appRouter.router.go(AppRoutes.forgotPassword),
-                  ),
-          );
+          if (error != null) {
+            context.showSnackBar(error.localizedMessage(context.l10n));
+          }
+          // if (error == null) return;
+          // // Signed-in users can't request a reset link; just inform them.
+          // final signedIn = state.status == AuthStatus.authenticated;
+          // context.showSnackBar(
+          //   error.localizedMessage(context.l10n),
+          //   action: signedIn
+          //       ? null
+          //       : SnackBarAction(
+          //           label: context.l10n.authLinkRequestNew,
+          //           onPressed: () =>
+          //               _appRouter.router.go(AppRoutes.forgotPassword),
+          //         ),
+          // );
         },
         child: child ?? const SizedBox.shrink(),
       ),

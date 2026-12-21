@@ -5,6 +5,7 @@ import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/auth/data/models/app_user.dart';
 import 'package:keystone_flutter/features/auth/data/models/auth_failure.dart';
 import 'package:keystone_flutter/features/auth/presentation/login_page.dart';
+import 'package:keystone_flutter/features/auth/presentation/magic_link_page.dart';
 import 'package:keystone_flutter/features/auth/presentation/register_page.dart';
 import 'package:keystone_flutter/features/auth/presentation/reset_password_page.dart';
 import 'package:keystone_flutter/features/home/presentation/home_page.dart';
@@ -53,7 +54,9 @@ void main() {
     when(() => onboarding.isCompleted).thenReturn(true);
     await pumpApp(tester);
 
-    await tester.tap(find.text("Don't have an account? Sign up"));
+    final signUp = find.text(l10n.loginNoAccount);
+    await tester.ensureVisible(signUp);
+    await tester.tap(signUp);
     await tester.pumpAndSettle();
 
     expect(find.byType(RegisterPage), findsOneWidget);
@@ -83,17 +86,15 @@ void main() {
         .thenAnswer((_) => Stream.value(const AuthFailure.invalidLink()));
     await pumpApp(tester);
 
+    expect(find.byType(LoginPage), findsOneWidget);
     expect(find.text(l10n.authErrorInvalidLink), findsOneWidget);
-    expect(find.text(l10n.authLinkRequestNew), findsOneWidget);
 
     // Let the snackbar time out so no timers are left pending.
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
   });
 
-  testWidgets('signed-in user sees the link error without the action', (
-    tester,
-  ) async {
+  testWidgets('signed-in user also sees the link error', (tester) async {
     when(() => onboarding.isCompleted).thenReturn(true);
     when(
       () => auth.user,
@@ -104,9 +105,20 @@ void main() {
 
     expect(find.byType(HomePage), findsOneWidget);
     expect(find.text(l10n.authErrorInvalidLink), findsOneWidget);
-    expect(find.text(l10n.authLinkRequestNew), findsNothing);
 
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('login → magic link navigation works', (tester) async {
+    when(() => onboarding.isCompleted).thenReturn(true);
+    await pumpApp(tester);
+
+    final magicLink = find.text(l10n.loginWithMagicLink);
+    await tester.ensureVisible(magicLink);
+    await tester.tap(magicLink);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MagicLinkPage), findsOneWidget);
   });
 }

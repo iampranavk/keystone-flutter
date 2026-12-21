@@ -92,6 +92,13 @@ class _LoginViewState extends State<_LoginView> {
             isLoading: isSubmitting,
             onPressed: _submit,
           ),
+          const SizedBox(height: 16),
+          _OrDivider(label: l10n.loginOr),
+          const SizedBox(height: 16),
+          OutlinedButton(
+            onPressed: () => context.go(AppRoutes.magicLink),
+            child: Text(l10n.loginWithMagicLink),
+          ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => context.go(AppRoutes.register),
@@ -99,6 +106,26 @@ class _LoginViewState extends State<_LoginView> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _OrDivider extends StatelessWidget {
+  const new({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Expanded(child: Divider()),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ),
+        const Expanded(child: Divider()),
+      ],
     );
   }
 }

@@ -26,6 +26,7 @@ to grow from. It runs fully locally — no Supabase account needed to start.
 - **Strict lints** — [very_good_analysis](https://pub.dev/packages/very_good_analysis), enforced in CI
 - **Local-first** — the whole backend runs on your machine with the Supabase CLI
 - **Localization-ready** — every string in one ARB file; add a language with one more
+- **Magic link sign-in** — passwordless login (and sign-up) by email link
 
 ## Tech stack
 
@@ -181,7 +182,7 @@ place: `AppRouter._redirect`.
 
 ## Deep links
 
-Auth emails (password reset now; magic links and OAuth later) send users back
+Auth emails (password reset and magic links now; OAuth later) send users back
 to the app through a custom URL scheme:
 
 ```
@@ -317,10 +318,10 @@ profile and fully restart VS Code.
 - [x] Auth-aware routing, onboarding, splash
 - [x] Forgot / reset password
 - [x] Auth deep links
-- [ ] Magic link sign-in
+- [x] Magic link sign-in
 - [ ] Google & Apple sign-in
 - [ ] User profiles table with RLS
-- [ ] Localization
+- [x] Localization
 
 ## Contributing
 

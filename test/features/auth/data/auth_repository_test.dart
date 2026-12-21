@@ -64,6 +64,24 @@ void main() {
       await expectLater(signIn(), throwsA(const AuthFailure.unexpected()));
     });
 
+    test('sends the magic link with the app deep link', () async {
+      when(
+        () => auth.signInWithOtp(
+          email: any(named: 'email'),
+          emailRedirectTo: any(named: 'emailRedirectTo'),
+        ),
+      ).thenAnswer((_) async {});
+
+      await repo.sendMagicLink('a@b.co');
+
+      verify(
+        () => auth.signInWithOtp(
+          email: 'a@b.co',
+          emailRedirectTo: 'keystone-test://login-callback',
+        ),
+      ).called(1);
+    });
+
     test('sends the reset email with the app deep link', () async {
       when(
         () => auth.resetPasswordForEmail(
