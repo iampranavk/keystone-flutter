@@ -25,7 +25,7 @@ class LoginCubit extends Cubit<LoginState> {
       if (!isClosed) emit(const LoginState(status: FormStatus.success));
     } on AuthFailure catch (e) {
       if (!isClosed) {
-        emit(LoginState(status: FormStatus.failure, errorMessage: e.message));
+        emit(LoginState(status: FormStatus.failure, failure: e));
       }
     }
   }

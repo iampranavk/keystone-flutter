@@ -33,14 +33,14 @@ void main() {
       'emits failure with the error message',
       setUp: () =>
           when(() => repo.sendPasswordResetEmail(any()))
-              .thenThrow(const AuthFailure('Too many requests')),
+              .thenThrow(const AuthFailure.server('Too many requests')),
       build: () => ForgotPasswordCubit(repo),
       act: (cubit) => cubit.submit(email: 'a@b.co'),
       expect: () => const [
         ForgotPasswordState(status: FormStatus.submitting),
         ForgotPasswordState(
           status: FormStatus.failure,
-          errorMessage: 'Too many requests',
+          failure: AuthFailure.server('Too many requests'),
         ),
       ],
     );

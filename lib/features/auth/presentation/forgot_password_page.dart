@@ -7,6 +7,7 @@ import 'package:keystone_flutter/core/widgets/email_field.dart';
 import 'package:keystone_flutter/core/widgets/loading_button.dart';
 import 'package:keystone_flutter/features/auth/cubit/forgot_password_cubit.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
+import 'package:keystone_flutter/features/auth/presentation/extensions/auth_failure_x.dart';
 import 'package:keystone_flutter/features/auth/presentation/widgets/auth_form_layout.dart';
 import 'package:keystone_flutter/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,8 +59,9 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
       listenWhen: (previous, current) =>
           previous.status != current.status &&
           current.status == FormStatus.failure,
-      listener: (context, state) =>
-          context.showSnackBar(state.errorMessage ?? l10n.forgotPasswordFailed),
+      listener: (context, state) => context.showSnackBar(
+        state.failure?.localizedMessage(l10n) ?? l10n.forgotPasswordFailed,
+      ),
       child: status == FormStatus.success
           ? AuthFormLayout(
               title: l10n.forgotPasswordSentTitle,

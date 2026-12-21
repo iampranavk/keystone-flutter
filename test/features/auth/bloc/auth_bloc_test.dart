@@ -50,7 +50,7 @@ void main() {
       'reports an error when signOut fails',
       setUp: () =>
           when(() => repo.signOut())
-              .thenThrow(const AuthFailure('Network error')),
+              .thenThrow(const AuthFailure.server('Network error')),
       build: () => AuthBloc(authRepository: repo),
       act: (bloc) => bloc.add(const AuthSignOutRequested()),
       errors: () => [isA<AuthFailure>()],
@@ -60,14 +60,15 @@ void main() {
       'surfaces a link error once, then clears it',
       setUp: () {
         when(() => repo.user).thenAnswer((_) => const Stream.empty());
-        when(() => repo.linkErrors)
-            .thenAnswer((_) => Stream.value(const AuthFailure('Link expired')));
+        when(() => repo.linkErrors).thenAnswer(
+          (_) => Stream.value(const AuthFailure.server('Link expired')),
+        );
       },
       build: () => AuthBloc(authRepository: repo),
       act: (bloc) => bloc.add(const AuthSubscriptionRequested()),
       expect: () => [
         const AuthState.unknown().withLinkError(
-          const AuthFailure('Link expired'),
+          const AuthFailure.server('Link expired'),
         ),
         const AuthState.unknown(),
       ],

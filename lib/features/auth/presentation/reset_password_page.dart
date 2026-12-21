@@ -7,6 +7,7 @@ import 'package:keystone_flutter/core/widgets/password_field.dart';
 import 'package:keystone_flutter/features/auth/bloc/auth_bloc.dart';
 import 'package:keystone_flutter/features/auth/cubit/reset_password_cubit.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
+import 'package:keystone_flutter/features/auth/presentation/extensions/auth_failure_x.dart';
 import 'package:keystone_flutter/features/auth/presentation/widgets/auth_form_layout.dart';
 import 'package:keystone_flutter/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,7 +63,9 @@ class _ResetPasswordViewState extends State<_ResetPasswordView> {
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         if (state.status == FormStatus.failure) {
-          context.showSnackBar(state.errorMessage ?? l10n.resetPasswordFailed);
+          context.showSnackBar(
+            state.failure?.localizedMessage(l10n) ?? l10n.resetPasswordFailed,
+          );
         } else if (state.status == FormStatus.success) {
           context.showSnackBar(l10n.resetPasswordSuccess);
           // Leaves recovery mode; the router then moves to /home.

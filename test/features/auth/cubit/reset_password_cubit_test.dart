@@ -30,7 +30,7 @@ void main() {
     blocTest<ResetPasswordCubit, ResetPasswordState>(
       'emits failure with the error message',
       setUp: () => when(() => repo.updatePassword(any())).thenThrow(
-        const AuthFailure(
+        const AuthFailure.server(
           'New password should be different from the old password.',
         ),
       ),
@@ -40,8 +40,9 @@ void main() {
         ResetPasswordState(status: FormStatus.submitting),
         ResetPasswordState(
           status: FormStatus.failure,
-          errorMessage:
-              'New password should be different from the old password.',
+          failure: AuthFailure.server(
+            'New password should be different from the old password.',
+          ),
         ),
       ],
     );

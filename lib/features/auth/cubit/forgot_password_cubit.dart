@@ -22,12 +22,7 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
       }
     } on AuthFailure catch (e) {
       if (!isClosed) {
-        emit(
-          ForgotPasswordState(
-            status: FormStatus.failure,
-            errorMessage: e.message,
-          ),
-        );
+        emit(ForgotPasswordState(status: FormStatus.failure, failure: e));
       }
     }
   }

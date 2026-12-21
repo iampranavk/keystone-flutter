@@ -21,8 +21,6 @@ class AuthRepository {
     );
   }
 
-  static const invalidLinkMessage = 'This link is invalid or has expired.';
-
   final GoTrueClient _auth;
   final String _authRedirectUrl;
   final Duration _timeout;
@@ -85,12 +83,12 @@ class AuthRepository {
     try {
       return await action().timeout(_timeout);
     } on AuthException catch (e) {
-      throw AuthFailure(e.message);
+      throw AuthFailure.server(e.message);
     } on TimeoutException {
-      throw const AuthFailure('Request timed out. Check your connection.');
+      throw const AuthFailure.timeout();
     } on Object catch (e, s) {
       log('AuthRepository', error: e, stackTrace: s);
-      throw const AuthFailure('Something went wrong. Please try again.');
+      throw const AuthFailure.unexpected();
     }
   }
 
@@ -105,7 +103,7 @@ class AuthRepository {
     // thrown as a plain AuthException. API and network failures use
     // subclasses, so they are not reported as link errors.
     if (error.runtimeType == AuthException) {
-      _linkErrors.add(const AuthFailure(invalidLinkMessage));
+      _linkErrors.add(const AuthFailure.invalidLink());
     }
   }
 

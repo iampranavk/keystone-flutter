@@ -54,15 +54,16 @@ void main() {
 
     blocTest<RegisterCubit, RegisterState>(
       'emits failure with the error message',
-      setUp: () =>
-          stubSignUp(() => throw const AuthFailure('User already registered')),
+      setUp: () => stubSignUp(
+        () => throw const AuthFailure.server('User already registered'),
+      ),
       build: () => RegisterCubit(repo),
       act: (cubit) => cubit.submit(email: 'a@b.co', password: 'secret'),
       expect: () => const [
         RegisterState(status: FormStatus.submitting),
         RegisterState(
           status: FormStatus.failure,
-          errorMessage: 'User already registered',
+          failure: AuthFailure.server('User already registered'),
         ),
       ],
     );

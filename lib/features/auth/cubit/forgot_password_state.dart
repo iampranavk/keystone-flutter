@@ -1,11 +1,11 @@
 part of 'forgot_password_cubit.dart';
 
 final class ForgotPasswordState extends Equatable {
-  const new({this.status = FormStatus.initial, this.errorMessage});
+  const new({this.status = FormStatus.initial, this.failure});
 
   final FormStatus status;
-  final String? errorMessage;
+  final AuthFailure? failure;
 
   @override
-  List<Object?> get props => [status, errorMessage];
+  List<Object?> get props => [status, failure];
 }

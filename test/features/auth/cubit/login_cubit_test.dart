@@ -40,7 +40,7 @@ void main() {
     blocTest<LoginCubit, LoginState>(
       'emits failure with the error message',
       setUp: () => stubSignIn(
-        () => throw const AuthFailure('Invalid login credentials'),
+        () => throw const AuthFailure.server('Invalid login credentials'),
       ),
       build: () => LoginCubit(repo),
       act: (cubit) => cubit.submit(email: 'a@b.co', password: 'wrong'),
@@ -48,7 +48,7 @@ void main() {
         LoginState(status: FormStatus.submitting),
         LoginState(
           status: FormStatus.failure,
-          errorMessage: 'Invalid login credentials',
+          failure: AuthFailure.server('Invalid login credentials'),
         ),
       ],
     );

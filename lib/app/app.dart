@@ -5,6 +5,7 @@ import 'package:keystone_flutter/core/extensions/build_context_x.dart';
 import 'package:keystone_flutter/core/theme/app_theme.dart';
 import 'package:keystone_flutter/features/auth/bloc/auth_bloc.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
+import 'package:keystone_flutter/features/auth/presentation/extensions/auth_failure_x.dart';
 import 'package:keystone_flutter/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:keystone_flutter/features/onboarding/data/onboarding_repository.dart';
 import 'package:keystone_flutter/l10n/l10n.dart';
@@ -89,7 +90,7 @@ class _AppViewState extends State<_AppView> {
           // Signed-in users can't request a reset link; just inform them.
           final signedIn = state.status == AuthStatus.authenticated;
           context.showSnackBar(
-            error.message,
+            error.localizedMessage(context.l10n),
             action: signedIn
                 ? null
                 : SnackBarAction(

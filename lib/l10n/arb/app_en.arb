@@ -164,6 +164,18 @@
   "@resetPasswordSuccess": {
     "description": "Confirmation after the new password is saved."
   },
+  "authErrorTimeout": "Request timed out. Check your connection.",
+  "@authErrorTimeout": {
+    "description": "Error when an auth request takes too long."
+  },
+  "authErrorUnexpected": "Something went wrong. Please try again.",
+  "@authErrorUnexpected": {
+    "description": "Error for an unexpected auth failure."
+  },
+  "authErrorInvalidLink": "This link is invalid or has expired.",
+  "@authErrorInvalidLink": {
+    "description": "Error when an email link has expired or was already used."
+  },
   "authLinkRequestNew": "Request new link",
   "@authLinkRequestNew": {
     "description": "Snackbar action shown when an email link expired or was used."

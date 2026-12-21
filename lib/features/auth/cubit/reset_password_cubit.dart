@@ -22,12 +22,7 @@ class ResetPasswordCubit extends Cubit<ResetPasswordState> {
       }
     } on AuthFailure catch (e) {
       if (!isClosed) {
-        emit(
-          ResetPasswordState(
-            status: FormStatus.failure,
-            errorMessage: e.message,
-          ),
-        );
+        emit(ResetPasswordState(status: FormStatus.failure, failure: e));
       }
     }
   }

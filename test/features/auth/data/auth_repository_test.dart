@@ -42,29 +42,26 @@ void main() {
     ).thenAnswer((_) => answer());
   }
 
-  Matcher failureWith(Object message) =>
-      throwsA(isA<AuthFailure>().having((f) => f.message, 'message', message));
-
   Future<void> signIn() =>
       repo.signInWithEmail(email: 'a@b.co', password: 'secret');
 
   group('AuthRepository', () {
-    test('maps AuthException to AuthFailure with its message', () async {
+    test('maps AuthException to a server failure with its message', () async {
       stubSignIn(() => throw const AuthException('Invalid login credentials'));
-      await expectLater(signIn(), failureWith('Invalid login credentials'));
+      await expectLater(
+        signIn(),
+        throwsA(const AuthFailure.server('Invalid login credentials')),
+      );
     });
 
-    test('fails with a timeout message instead of hanging', () async {
+    test('fails with a timeout instead of hanging', () async {
       stubSignIn(() => Completer<AuthResponse>().future);
-      await expectLater(signIn(), failureWith(contains('timed out')));
+      await expectLater(signIn(), throwsA(const AuthFailure.timeout()));
     });
 
     test('maps unexpected errors to a generic failure', () async {
       stubSignIn(() => throw StateError('boom'));
-      await expectLater(
-        signIn(),
-        failureWith('Something went wrong. Please try again.'),
-      );
+      await expectLater(signIn(), throwsA(const AuthFailure.unexpected()));
     });
 
     test('sends the reset email with the app deep link', () async {
@@ -94,13 +91,7 @@ void main() {
         );
         await expectLater(
           repo.linkErrors,
-          emits(
-            isA<AuthFailure>().having(
-              (f) => f.message,
-              'message',
-              AuthRepository.invalidLinkMessage,
-            ),
-          ),
+          emits(const AuthFailure.invalidLink()),
         );
       });
 

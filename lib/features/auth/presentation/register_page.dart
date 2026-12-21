@@ -9,6 +9,7 @@ import 'package:keystone_flutter/core/widgets/loading_button.dart';
 import 'package:keystone_flutter/core/widgets/password_field.dart';
 import 'package:keystone_flutter/features/auth/cubit/register_cubit.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
+import 'package:keystone_flutter/features/auth/presentation/extensions/auth_failure_x.dart';
 import 'package:keystone_flutter/features/auth/presentation/widgets/auth_form_layout.dart';
 import 'package:keystone_flutter/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,7 +66,9 @@ class _RegisterViewState extends State<_RegisterView> {
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         if (state.status == FormStatus.failure) {
-          context.showSnackBar(state.errorMessage ?? l10n.registerFailed);
+          context.showSnackBar(
+            state.failure?.localizedMessage(l10n) ?? l10n.registerFailed,
+          );
         } else if (state.status == FormStatus.success &&
             state.emailConfirmationRequired) {
           context

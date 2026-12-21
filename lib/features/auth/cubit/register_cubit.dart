@@ -30,9 +30,7 @@ class RegisterCubit extends Cubit<RegisterState> {
       );
     } on AuthFailure catch (e) {
       if (!isClosed) {
-        emit(
-          RegisterState(status: FormStatus.failure, errorMessage: e.message),
-        );
+        emit(RegisterState(status: FormStatus.failure, failure: e));
       }
     }
   }

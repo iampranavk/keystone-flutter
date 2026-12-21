@@ -3,14 +3,14 @@ part of 'register_cubit.dart';
 final class RegisterState extends Equatable {
   const new({
     this.status = FormStatus.initial,
-    this.errorMessage,
+    this.failure,
     this.emailConfirmationRequired = false,
   });
 
   final FormStatus status;
-  final String? errorMessage;
+  final AuthFailure? failure;
   final bool emailConfirmationRequired;
 
   @override
-  List<Object?> get props => [status, errorMessage, emailConfirmationRequired];
+  List<Object?> get props => [status, failure, emailConfirmationRequired];
 }
