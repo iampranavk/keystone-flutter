@@ -145,7 +145,8 @@ class _ProfileFormState extends State<_ProfileForm> {
           );
         }
       },
-      child: Center(
+      child: Align(
+        alignment: Alignment.topCenter,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(

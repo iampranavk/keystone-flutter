@@ -54,4 +54,30 @@ void main() {
       ],
     );
   });
+
+  group('SocialSignInCubit.signInWithGoogle', () {
+    blocTest<SocialSignInCubit, SocialSignInState>(
+      'emits submitting then success',
+      setUp: () => when(() => repo.signInWithGoogle()).thenAnswer((_) async {}),
+      build: () => SocialSignInCubit(repo),
+      act: (cubit) => cubit.signInWithGoogle(),
+      expect: () => const [
+        SocialSignInState(status: FormStatus.submitting),
+        SocialSignInState(status: FormStatus.success),
+      ],
+    );
+
+    blocTest<SocialSignInCubit, SocialSignInState>(
+      'goes back to idle when the user cancels',
+      setUp: () =>
+          when(() => repo.signInWithGoogle())
+              .thenThrow(const AuthFailure.cancelled()),
+      build: () => SocialSignInCubit(repo),
+      act: (cubit) => cubit.signInWithGoogle(),
+      expect: () => const [
+        SocialSignInState(status: FormStatus.submitting),
+        SocialSignInState(),
+      ],
+    );
+  });
 }

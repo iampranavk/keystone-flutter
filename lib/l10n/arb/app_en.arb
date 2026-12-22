@@ -94,6 +94,10 @@
   "@loginWithApple": {
     "description": "Text of the Sign in with Apple button. Apple allows 'Sign in with Apple' or 'Continue with Apple'."
   },
+  "loginWithGoogle": "Continue with Google",
+  "@loginWithGoogle": {
+    "description": "Text of the Google sign-in button, per Google's branding guidelines."
+  },
   "loginWithMagicLink": "Email me a sign-in link",
   "@loginWithMagicLink": {
     "description": "Button on the login screen that opens passwordless sign-in."

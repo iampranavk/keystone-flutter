@@ -4,6 +4,8 @@ import 'dart:developer';
 import 'dart:math' hide log;
 
 import 'package:crypto/crypto.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:keystone_flutter/features/auth/data/google_auth_client.dart';
 import 'package:keystone_flutter/features/auth/data/models/app_user.dart';
 import 'package:keystone_flutter/features/auth/data/models/auth_failure.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -31,6 +33,7 @@ class AuthRepository {
     required this._authRedirectUrl,
     this._timeout = const Duration(seconds: 15),
     this._requestAppleCredential = _defaultAppleCredentialRequest,
+    this._google,
   }) : _auth = client.auth {
     // Listen from construction, so an invalid link that cold-started the
     // app is kept until the UI subscribes to [linkErrors].
@@ -44,6 +47,9 @@ class AuthRepository {
   final String _authRedirectUrl;
   final Duration _timeout;
   final AppleCredentialRequest _requestAppleCredential;
+
+  /// Null when Google sign-in isn't configured.
+  final GoogleAuthClient? _google;
   final _linkErrors = StreamController<AuthFailure>();
   late final StreamSubscription<AuthState> _authEventsSubscription;
 
@@ -124,6 +130,24 @@ class AuthRepository {
     if (fullName.isNotEmpty) await _saveFullName(fullName);
   }
 
+  /// Native Google sign-in: Google's account picker returns an ID token,
+  /// which Supabase exchanges for a session. Google includes the user's name
+  /// in the token, so the profile trigger picks it up on sign-up.
+  /// Throws [AuthFailure.cancelled] if the user closes the picker.
+  Future<void> signInWithGoogle() async {
+    final google = _google;
+    if (google == null) throw const AuthFailure.unexpected();
+
+    final tokens = await _googleTokens(google);
+    await _guard(
+      () => _auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: tokens.idToken,
+        accessToken: tokens.accessToken,
+      ),
+    );
+  }
+
   /// Sends a reset link that deep-links back into the app.
   Future<void> sendPasswordResetEmail(String email) => _guard(
     () => _auth.resetPasswordForEmail(email, redirectTo: _authRedirectUrl),
@@ -132,8 +156,6 @@ class AuthRepository {
   /// Sets a new password for the signed-in (or recovering) user.
   Future<void> updatePassword(String password) =>
       _guard(() => _auth.updateUser(UserAttributes(password: password)));
-
-  Future<void> signOut() => _guard(_auth.signOut);
 
   /// Maps every failure to [AuthFailure] so callers handle one type,
   /// and guarantees a request never hangs the UI.
@@ -164,6 +186,32 @@ class AuthRepository {
       throw const AuthFailure.unexpected();
     } on Object catch (e, s) {
       log('AuthRepository: Apple sign-in failed', error: e, stackTrace: s);
+      throw const AuthFailure.unexpected();
+    }
+  }
+
+  Future<void> signOut() async {
+    await _guard(_auth.signOut);
+    // Best effort: lets the user pick a different Google account next time.
+    try {
+      await _google?.signOut();
+    } on Object catch (e) {
+      log('AuthRepository: Google sign-out failed', error: e);
+    }
+  }
+
+  /// No timeout here: the user may take their time choosing an account.
+  Future<GoogleTokens> _googleTokens(GoogleAuthClient google) async {
+    try {
+      return await google.signIn();
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw const AuthFailure.cancelled();
+      }
+      log('AuthRepository: Google sign-in failed', error: e);
+      throw const AuthFailure.unexpected();
+    } on Object catch (e, s) {
+      log('AuthRepository: Google sign-in failed', error: e, stackTrace: s);
       throw const AuthFailure.unexpected();
     }
   }

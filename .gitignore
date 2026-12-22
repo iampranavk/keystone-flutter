@@ -58,3 +58,6 @@ supabase/.env
 
 # Generated localizations (flutter gen-l10n)
 lib/l10n/gen/
+
+# Google Sign-In (per developer)
+ios/Flutter/GoogleSignIn.xcconfig

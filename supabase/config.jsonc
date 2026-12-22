@@ -398,6 +398,15 @@
         // If enabled, it will allow the user to successfully authenticate when the provider does not return an email address.
         "email_optional": false,
       },
+      "google": {
+        "enabled": true,
+        // Comma-separated: "<web client ID>,<iOS client ID>".
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
+        // Only needed for the web/OAuth flow, not for native sign-in.
+        "secret": "",
+        // Google's iOS SDK puts its own nonce in the ID token.
+        "skip_nonce_check": true,
+      },
     },
 
     // Allow Solana wallet holders to sign in to your project via the Sign in with Solana (SIWS) standard.

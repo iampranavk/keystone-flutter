@@ -1,6 +1,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:keystone_flutter/core/config/app_config.dart';
+import 'package:keystone_flutter/core/config/env.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
+import 'package:keystone_flutter/features/auth/data/google_auth_client.dart';
 import 'package:keystone_flutter/features/onboarding/data/onboarding_repository.dart';
 import 'package:keystone_flutter/features/profile/data/profile_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +22,14 @@ Future<void> configureDependencies() async {
       AuthRepository(
         client: supabase,
         authRedirectUrl: AppConfig.authRedirectUrl,
+        google: Env.googleWebClientId.isEmpty
+            ? null
+            : GoogleAuthClient(
+                webClientId: Env.googleWebClientId,
+                iosClientId: Env.googleIosClientId.isEmpty
+                    ? null
+                    : Env.googleIosClientId,
+              ),
       ),
       dispose: (repository) => repository.dispose(),
     );

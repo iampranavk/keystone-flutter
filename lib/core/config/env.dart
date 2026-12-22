@@ -19,4 +19,13 @@ abstract final class Env {
   /// Shows "Sign in with Apple" on iOS. Turn on once the capability and
   /// the Supabase Apple provider are set up (see README).
   static const appleSignInEnabled = bool.fromEnvironment('APPLE_SIGN_IN');
+
+  static const googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+  );
+
+  /// Required for Google sign-in on iOS.
+  static const googleIosClientId = String.fromEnvironment(
+    'GOOGLE_IOS_CLIENT_ID',
+  );
 }

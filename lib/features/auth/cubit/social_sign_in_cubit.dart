@@ -14,6 +14,7 @@ class SocialSignInCubit extends Cubit<SocialSignInState> {
   final AuthRepository _authRepository;
 
   Future<void> signInWithApple() => _signIn(_authRepository.signInWithApple);
+  Future<void> signInWithGoogle() => _signIn(_authRepository.signInWithGoogle);
 
   Future<void> _signIn(Future<void> Function() signIn) async {
     if (state.status.isSubmitting) return;

@@ -29,6 +29,7 @@ to grow from. It runs fully locally — no Supabase account needed to start.
 - **Magic link sign-in** — passwordless login (and sign-up) by email link
 - **User profiles** — a profiles table with row level security, created automatically on sign-up
 - **Sign in with Apple** — native sheet, name saved to the profile
+- **Google sign-in** — native account picker on iOS and Android
 
 ## Tech stack
 
@@ -87,6 +88,10 @@ prints your local **API URL** and **publishable key**.
 
 ```bash
 cp env.example.json env.json
+```
+
+```bash
+cp supabase/.env.example supabase/.env
 ```
 
 Fill `env.json` with the values from `supabase start`:
@@ -341,6 +346,23 @@ Native Sign in with Apple on iOS. It's off until you set it up:
 
 Apple shares the user's name only on their first sign-in; Keystone saves it
 straight into their profile.
+
+## Google sign-in
+
+Native Google sign-in on iOS and Android. It's off until you set it up:
+
+1. In Google Cloud Console, configure the OAuth consent screen and create
+   three OAuth client IDs: **Web**, **iOS** (your bundle ID) and **Android**
+   (your package name and SHA-1).
+2. In `ios/Runner/Info.plist`, add your iOS client's URL scheme
+   (`com.googleusercontent.apps.…`) to `CFBundleURLSchemes`.
+3. Copy `supabase/.env.example` to `supabase/.env` and set
+   `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` to `<web ID>,<iOS ID>`, then
+   restart Supabase.
+4. Set `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_IOS_CLIENT_ID` in `env.json`.
+
+Google shares the user's name in the ID token, so it lands in their profile
+automatically.
 
 ## Roadmap
 
