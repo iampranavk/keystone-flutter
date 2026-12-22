@@ -11,6 +11,12 @@ login, social sign-in, session restore, auth-aware navigation, user profiles
 and a clean, tested structure to grow from. It runs fully locally — no
 Supabase account needed to start.
 
+<p align="center">
+  <img src="docs/screenshots/login-light.png" alt="Login screen, light theme" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/login-dark.png" alt="Login screen, dark theme" width="260">
+</p>
+
 ---
 
 ## Features
