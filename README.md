@@ -28,6 +28,7 @@ to grow from. It runs fully locally — no Supabase account needed to start.
 - **Localization-ready** — every string in one ARB file; add a language with one more
 - **Magic link sign-in** — passwordless login (and sign-up) by email link
 - **User profiles** — a profiles table with row level security, created automatically on sign-up
+- **Sign in with Apple** — native sheet, name saved to the profile
 
 ## Tech stack
 
@@ -328,6 +329,19 @@ scheme isn't registered or doesn't match. Check the four places listed under
 `ANDROID_HOME` (usually `$HOME/Library/Android/sdk` on macOS) in your shell
 profile and fully restart VS Code.
 
+## Sign in with Apple
+
+Native Sign in with Apple on iOS. It's off until you set it up:
+
+1. In Xcode (`ios/Runner.xcworkspace` → Runner → Signing & Capabilities),
+   pick your team and add the **Sign in with Apple** capability.
+2. In `supabase/config.jsonc`, the `apple` provider's `client_id` must be your
+   iOS bundle ID (`tool/rename.dart` keeps it in sync).
+3. Set `"APPLE_SIGN_IN": true` in `env.json`.
+
+Apple shares the user's name only on their first sign-in; Keystone saves it
+straight into their profile.
+
 ## Roadmap
 
 - [x] Email & password auth with session restore
@@ -335,7 +349,8 @@ profile and fully restart VS Code.
 - [x] Forgot / reset password
 - [x] Auth deep links
 - [x] Magic link sign-in
-- [ ] Google & Apple sign-in
+- [x] Sign in with Apple
+- [ ] Google sign-in
 - [x] User profiles table with RLS
 - [x] Localization
 

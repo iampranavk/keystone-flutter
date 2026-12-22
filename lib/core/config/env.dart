@@ -15,4 +15,8 @@ abstract final class Env {
       );
     }
   }
+
+  /// Shows "Sign in with Apple" on iOS. Turn on once the capability and
+  /// the Supabase Apple provider are set up (see README).
+  static const appleSignInEnabled = bool.fromEnvironment('APPLE_SIGN_IN');
 }

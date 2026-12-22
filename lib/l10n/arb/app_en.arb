@@ -90,6 +90,10 @@
   "@loginOr": {
     "description": "Divider between password login and the sign-in link button."
   },
+  "loginWithApple": "Continue with Apple",
+  "@loginWithApple": {
+    "description": "Text of the Sign in with Apple button. Apple allows 'Sign in with Apple' or 'Continue with Apple'."
+  },
   "loginWithMagicLink": "Email me a sign-in link",
   "@loginWithMagicLink": {
     "description": "Button on the login screen that opens passwordless sign-in."
@@ -213,6 +217,10 @@
   "errorUnexpected": "Something went wrong. Please try again.",
   "@errorUnexpected": {
     "description": "Error for an unexpected failure; details are logged."
+  },
+  "authErrorCancelled": "Sign-in was cancelled.",
+  "@authErrorCancelled": {
+    "description": "The user closed the Apple or Google sign-in sheet. Normally not shown."
   },
   "authErrorInvalidLink": "This link is invalid or has expired.",
   "@authErrorInvalidLink": {

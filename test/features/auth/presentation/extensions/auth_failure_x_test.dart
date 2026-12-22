@@ -21,6 +21,10 @@ void main() {
         const AuthFailure.invalidLink().localizedMessage(l10n),
         l10n.authErrorInvalidLink,
       );
+      expect(
+        const AuthFailure.cancelled().localizedMessage(l10n),
+        l10n.authErrorCancelled,
+      );
     });
 
     test("passes Supabase's message through", () {

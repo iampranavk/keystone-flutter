@@ -9,5 +9,6 @@ extension AuthFailureX on AuthFailure {
     AuthFailureType.unexpected => l10n.errorUnexpected,
     AuthFailureType.invalidLink => l10n.authErrorInvalidLink,
     AuthFailureType.server => serverMessage ?? l10n.errorUnexpected,
+    AuthFailureType.cancelled => l10n.authErrorCancelled,
   };
 }

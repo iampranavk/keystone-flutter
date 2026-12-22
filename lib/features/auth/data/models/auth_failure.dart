@@ -12,6 +12,9 @@ enum AuthFailureType {
 
   /// Supabase rejected the request; [AuthFailure.serverMessage] says why.
   server,
+
+  /// The user closed the Apple or Google sign-in sheet. Not an error.
+  cancelled,
 }
 
 /// The one error type auth code throws. It carries a [type], not UI text,
@@ -24,6 +27,8 @@ final class AuthFailure extends Equatable implements Exception {
   const new unexpected() : this._(AuthFailureType.unexpected);
 
   const new invalidLink() : this._(AuthFailureType.invalidLink);
+
+  const new cancelled() : this._(AuthFailureType.cancelled);
 
   /// [message] comes from Supabase (English) and is shown as is.
   const new server(String message)

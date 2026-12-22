@@ -11,6 +11,7 @@ import 'package:keystone_flutter/features/auth/cubit/login_cubit.dart';
 import 'package:keystone_flutter/features/auth/data/auth_repository.dart';
 import 'package:keystone_flutter/features/auth/presentation/extensions/auth_failure_x.dart';
 import 'package:keystone_flutter/features/auth/presentation/widgets/auth_form_layout.dart';
+import 'package:keystone_flutter/features/auth/presentation/widgets/social_sign_in_buttons.dart';
 import 'package:keystone_flutter/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -99,6 +100,7 @@ class _LoginViewState extends State<_LoginView> {
             onPressed: () => context.go(AppRoutes.magicLink),
             child: Text(l10n.loginWithMagicLink),
           ),
+          const SocialSignInButtons(),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => context.go(AppRoutes.register),

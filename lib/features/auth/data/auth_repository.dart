@@ -1,17 +1,36 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
+import 'dart:math' hide log;
 
+import 'package:crypto/crypto.dart';
 import 'package:keystone_flutter/features/auth/data/models/app_user.dart';
 import 'package:keystone_flutter/features/auth/data/models/auth_failure.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum SignUpResult { signedIn, emailConfirmationRequired }
+
+/// Shows Apple's sign-in sheet. Replaceable in tests.
+typedef AppleCredentialRequest =
+    Future<AuthorizationCredentialAppleID> Function({required String nonce});
+
+Future<AuthorizationCredentialAppleID> _defaultAppleCredentialRequest({
+  required String nonce,
+}) => SignInWithApple.getAppleIDCredential(
+  scopes: const [
+    AppleIDAuthorizationScopes.email,
+    AppleIDAuthorizationScopes.fullName,
+  ],
+  nonce: nonce,
+);
 
 class AuthRepository {
   new({
     required SupabaseClient client,
     required this._authRedirectUrl,
     this._timeout = const Duration(seconds: 15),
+    this._requestAppleCredential = _defaultAppleCredentialRequest,
   }) : _auth = client.auth {
     // Listen from construction, so an invalid link that cold-started the
     // app is kept until the UI subscribes to [linkErrors].
@@ -24,6 +43,7 @@ class AuthRepository {
   final GoTrueClient _auth;
   final String _authRedirectUrl;
   final Duration _timeout;
+  final AppleCredentialRequest _requestAppleCredential;
   final _linkErrors = StreamController<AuthFailure>();
   late final StreamSubscription<AuthState> _authEventsSubscription;
 
@@ -43,8 +63,8 @@ class AuthRepository {
       )
       .map((state) => _toAppUser(state.session!.user));
 
-  /// Emits when an auth link (password reset now; magic link and OAuth
-  /// later) can't be used, usually because it expired or was already used.
+  /// Emits when an auth link (password reset or magic link) can't be used,
+  /// usually because it expired or was already used.
   /// Single-subscription: errors are buffered until the first listener.
   Stream<AuthFailure> get linkErrors => _linkErrors.stream;
 
@@ -73,6 +93,37 @@ class AuthRepository {
     () => _auth.signInWithOtp(email: email, emailRedirectTo: _authRedirectUrl),
   );
 
+  /// Native Sign in with Apple: Apple's sheet returns an ID token, which
+  /// Supabase exchanges for a session. Throws [AuthFailure.cancelled] if the
+  /// user closes the sheet.
+  Future<void> signInWithApple() async {
+    // The nonce ties Apple's token to this request so it can't be replayed:
+    // Apple gets its SHA-256 hash, Supabase gets the raw value to compare.
+    final rawNonce = _generateNonce();
+    final credential = await _appleCredential(
+      sha256.convert(utf8.encode(rawNonce)).toString(),
+    );
+    final idToken = credential.identityToken;
+    if (idToken == null) throw const AuthFailure.unexpected();
+
+    await _guard(
+      () => _auth.signInWithIdToken(
+        provider: OAuthProvider.apple,
+        idToken: idToken,
+        nonce: rawNonce,
+      ),
+    );
+
+    // Apple shares the user's name only on the very first sign-in, and not
+    // in the ID token, so save it now. A database trigger copies it into
+    // the profile.
+    final fullName = [
+      credential.givenName,
+      credential.familyName,
+    ].whereType<String>().join(' ').trim();
+    if (fullName.isNotEmpty) await _saveFullName(fullName);
+  }
+
   /// Sends a reset link that deep-links back into the app.
   Future<void> sendPasswordResetEmail(String email) => _guard(
     () => _auth.resetPasswordForEmail(email, redirectTo: _authRedirectUrl),
@@ -97,6 +148,41 @@ class AuthRepository {
       log('AuthRepository', error: e, stackTrace: s);
       throw const AuthFailure.unexpected();
     }
+  }
+
+  /// No timeout here: the user may take their time on Apple's sheet.
+  Future<AuthorizationCredentialAppleID> _appleCredential(
+    String hashedNonce,
+  ) async {
+    try {
+      return await _requestAppleCredential(nonce: hashedNonce);
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) {
+        throw const AuthFailure.cancelled();
+      }
+      log('AuthRepository: Apple sign-in failed', error: e);
+      throw const AuthFailure.unexpected();
+    } on Object catch (e, s) {
+      log('AuthRepository: Apple sign-in failed', error: e, stackTrace: s);
+      throw const AuthFailure.unexpected();
+    }
+  }
+
+  /// Best effort: the user is already signed in, so a failure here only
+  /// means the profile starts without a name.
+  Future<void> _saveFullName(String fullName) async {
+    try {
+      await _guard(
+        () => _auth.updateUser(UserAttributes(data: {'full_name': fullName})),
+      );
+    } on AuthFailure catch (e) {
+      log('AuthRepository: could not save name', error: e);
+    }
+  }
+
+  static String _generateNonce() {
+    final random = Random.secure();
+    return base64Url.encode(List<int>.generate(32, (_) => random.nextInt(256)));
   }
 
   Future<void> dispose() async {

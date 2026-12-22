@@ -221,7 +221,8 @@ Map<String, String> _collectChanges(_Identity current, _Identity next) {
           '"project_id": "${current.supabaseProjectId}"',
           '"project_id": "${next.supabaseProjectId}"',
         )
-        .replaceAll('${current.scheme}://', '${next.scheme}://'),
+        .replaceAll('${current.scheme}://', '${next.scheme}://')
+        .replaceAll('"${current.iosId}"', '"${next.iosId}"'),
   );
 
   // App title and the VS Code launch configuration name.
