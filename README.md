@@ -426,9 +426,9 @@ flutter test                    # app tests
 supabase test db                # database tests (Supabase must be running)
 ```
 
-CI runs format, analyze, the DI check and the app tests on every push and pull
-request, plus a smoke test that renames the project and checks it still builds
-and passes.
+CI runs format, analyze, the DI check, the app tests and the database tests on
+every push and pull request, plus a smoke test that renames the project and
+checks it still builds and passes.
 
 ## Troubleshooting
 
